@@ -2,51 +2,35 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck, Truck, Palette } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Zap, Palette } from "lucide-react";
 import { getProductBySlug } from "@/services/products";
 import { formatCOP, getFinalPrice, getDiscountPercentage } from "@/lib/utils/format";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
-
-// ✅ Forzar renderizado dinámico para evitar errores de build sin Firebase
-export const dynamic = "force-dynamic";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
-  try {
-    const { slug } = await params;
-    const product = await getProductBySlug(slug);
-    if (!product) {
-      return { title: "Producto no encontrado" };
-    }
-    return {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product) {
+    return { title: "Producto no encontrado" };
+  }
+  return {
+    title: product.name,
+    description: product.description,
+    openGraph: {
       title: product.name,
       description: product.description,
-      openGraph: {
-        title: product.name,
-        description: product.description,
-        images: product.images.length > 0 ? [product.images[0]] : undefined,
-      },
-    };
-  } catch (error) {
-    console.error("[producto] Error en generateMetadata:", error);
-    return { title: "Producto" };
-  }
+      images: product.images.length > 0 ? [product.images[0]] : undefined,
+    },
+  };
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  
-  let product;
-  try {
-    product = await getProductBySlug(slug);
-  } catch (error) {
-    console.error("[producto] Error al cargar producto:", error);
-    notFound();
-  }
-
+  const product = await getProductBySlug(slug);
   if (!product || !product.isActive) {
     notFound();
   }
@@ -146,7 +130,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           {/* Beneficios rápidos */}
           <div className="mt-8 grid gap-4 border-t border-appy-cyan-digital/10 pt-6 sm:grid-cols-2">
             <div className="flex items-start gap-3">
-              <Truck className="mt-0.5 h-5 w-5 text-appy-cyan-digital" />
+              <Zap className="mt-0.5 h-5 w-5 text-appy-cyan-digital" />
               <div>
                 <p className="text-sm font-semibold text-white">Entrega inmediata</p>
                 <p className="text-xs text-appy-white-tech/60">Recibe tu código al instante.</p>

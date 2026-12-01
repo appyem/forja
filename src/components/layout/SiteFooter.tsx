@@ -68,27 +68,27 @@ export function SiteFooter() {
                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                     <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                   </svg>
-                  @forja.col
+                  @appygo
                 </a>
               </li>
               <li>
                 <a 
-                  href="https://tiktok.com/@forja.col"
+                  href="https://tiktok.com/@appygo"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 transition hover:text-appy-cyan-digital"
                 >
                   <Music2 className="h-4 w-4 text-appy-cyan-digital" />
-                  @forja.col
+                  @appygo
                 </a>
               </li>
               <li>
                 <a 
-                  href="mailto:hola@forja.com"
+                  href="mailto:hola@appygo.com.co"
                   className="flex items-center gap-2 transition hover:text-appy-cyan-digital"
                 >
                   <Mail className="h-4 w-4 text-appy-cyan-digital" />
-                  hola@forja.com
+                  hola@appygo.com.co
                 </a>
               </li>
             </ul>

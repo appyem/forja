@@ -4,9 +4,9 @@ import { getActiveProducts, getProductsByCategory } from "@/services/products";
 import { Search } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Catálogo",
+  title: "Catálogo APPYGO",
   description:
-    "Explora todos los productos APPYGO: balones personalizados, pesas y mancuernas ergonómicas.",
+    "Explora todos los servicios digitales APPYGO: streaming, música, gaming, IA, educación y más.",
 };
 
 interface CatalogPageProps {
@@ -15,8 +15,14 @@ interface CatalogPageProps {
 
 const CATEGORIES = [
   { id: "todas", name: "Todas" },
-  { id: "balones", name: "Balones" },
-  { id: "pesas", name: "Pesas" },
+  { id: "streaming", name: "🎬 APPYGO PLAY" },
+  { id: "deportes", name: "⚽ APPYGO SPORTS" },
+  { id: "musica", name: "🎵 APPYGO MUSIC" },
+  { id: "productividad", name: "🛠️ APPYGO TOOLS" },
+  { id: "ia", name: "🤖 APPYGO AI" },
+  { id: "educacion", name: "📚 APPYGO LEARN" },
+  { id: "gaming", name: "🎮 APPYGO GAMING" },
+  { id: "especiales", name: "🎁 APPYGO BOX" },
 ];
 
 export default async function CatalogPage({ searchParams }: CatalogPageProps) {
@@ -42,17 +48,17 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-extrabold tracking-tight text-brand-purple-900 sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           Catálogo
         </h1>
-        <p className="mt-2 text-sm text-brand-neutral-500">
+        <p className="mt-2 text-sm text-appy-white-tech/60">
           {filteredProducts.length}{" "}
           {filteredProducts.length === 1 ? "producto disponible" : "productos disponibles"}
           {activeCategory.id !== "todas" ? ` en ${activeCategory.name}` : ""}
         </p>
       </div>
 
-      <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-brand-neutral-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-appy-cyan-digital/20 bg-appy-blue-deep/60 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((cat) => {
             const isActive = cat.id === categoryFilter;
@@ -64,8 +70,8 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
                 className={
                   "rounded-full px-4 py-1.5 text-sm font-semibold transition " +
                   (isActive
-                    ? "bg-brand-purple-900 text-white"
-                    : "bg-brand-neutral-100 text-brand-purple-800 hover:bg-brand-neutral-200")
+                    ? "bg-appy-cyan-digital text-appy-blue-deep"
+                    : "bg-appy-cyan-digital/10 text-appy-cyan-digital hover:bg-appy-cyan-digital/20")
                 }
               >
                 {cat.name}
@@ -76,13 +82,13 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
 
         <form action="/catalogo" method="GET" className="flex w-full items-center gap-2 sm:w-72">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-neutral-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-appy-white-tech/40" />
             <input
               type="search"
               name="q"
               defaultValue={searchQuery}
               placeholder="Buscar producto..."
-              className="w-full rounded-xl border border-brand-neutral-200 bg-white py-2 pl-9 pr-3 text-sm text-brand-purple-900 placeholder:text-brand-neutral-400 focus:border-brand-pink-500 focus:outline-none focus:ring-2 focus:ring-brand-pink-400/30"
+              className="w-full rounded-xl border border-appy-cyan-digital/20 bg-appy-blue-deep py-2 pl-9 pr-3 text-sm text-white placeholder:text-appy-white-tech/40 focus:border-appy-cyan-digital focus:outline-none focus:ring-2 focus:ring-appy-cyan-digital/30"
             />
           </div>
           {categoryFilter !== "todas" && (
@@ -98,16 +104,16 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-brand-neutral-300 bg-brand-neutral-50 py-16 text-center">
-          <p className="text-lg font-semibold text-brand-purple-900">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-appy-cyan-digital/20 bg-appy-blue-deep/40 py-16 text-center">
+          <p className="text-lg font-semibold text-white">
             No encontramos productos
           </p>
-          <p className="mt-1 text-sm text-brand-neutral-500">
+          <p className="mt-1 text-sm text-appy-white-tech/60">
             Intenta con otra categoría o término de búsqueda.
           </p>
           <a
             href="/catalogo"
-            className="mt-4 inline-flex items-center rounded-xl bg-brand-pink-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-pink-600"
+            className="mt-4 inline-flex items-center rounded-xl bg-appy-cyan-digital px-4 py-2 text-sm font-semibold text-appy-blue-deep transition hover:bg-white"
           >
             Ver todos los productos
           </a>
