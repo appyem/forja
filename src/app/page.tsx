@@ -72,12 +72,12 @@ export default async function HomePage() {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-appy-cyan-digital/30 bg-appy-cyan-digital/10 px-3 py-1 text-xs font-semibold text-appy-cyan-digital">
               <Sparkles className="h-3.5 w-3.5" />
-              TODO LO DIGITAL. A UN CLIC.
+              Todo el Streaming y digital. A un Clic.
             </span>
             <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              Tu próximo clic
+              Solo original
               <br />
-              tiene nombre:
+              en un solo lugar:
               <span className="text-appy-cyan-digital"> APPYGO</span>
             </h1>
             <p className="mt-4 max-w-lg text-base text-appy-white-tech/80 sm:text-lg">
@@ -348,7 +348,7 @@ export default async function HomePage() {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <a
-                  href="https://wa.me/573024645298"
+                  href="https://wa.me/573147662813"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 bg-transparent px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"

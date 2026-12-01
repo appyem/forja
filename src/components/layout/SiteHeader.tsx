@@ -53,7 +53,7 @@ export function SiteHeader() {
               APPY<span className="text-appy-cyan-digital">GO</span>
             </span>
             <p className="text-[10px] font-medium text-appy-cyan-digital/80 -mt-1">
-              Todo lo digital. A un clic.
+              Todo el Streaming y digital. A un Clic.
             </p>
           </div>
         </Link>

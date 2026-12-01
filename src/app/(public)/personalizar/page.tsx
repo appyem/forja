@@ -199,7 +199,7 @@ export default function PersonalizarPage() {
               Si tienes dudas urgentes o quieres una cotización inmediata, escríbenos directamente por WhatsApp.
             </p>
             <a
-              href="https://wa.me/573024645298?text=Hola%20APPYGO,%20quiero%20cotizar%20un%20pedido%20personalizado"
+              href="https://wa.me/573147662813?text=Hola%20APPYGO,%20quiero%20cotizar%20un%20pedido%20personalizado"
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-green-500 px-4 py-3 text-sm font-bold text-white transition hover:bg-green-600"

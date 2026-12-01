@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, updateDoc, query, orderBy } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, updateDoc, deleteDoc, query, orderBy } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import type { Order, OrderStatus } from "@/lib/types";
 
@@ -66,5 +66,18 @@ export async function updateOrderStatus(orderId: string, status: OrderStatus): P
   } catch (error: unknown) {
     console.error("[admin/orders] Error al actualizar estado:", error);
     throw new Error("No se pudo actualizar el estado del pedido");
+  }
+}
+
+/**
+ * Elimina un pedido (para pagos no concretados o registros de prueba).
+ */
+export async function deleteOrder(orderId: string): Promise<void> {
+  try {
+    const orderRef = doc(db, "orders", orderId);
+    await deleteDoc(orderRef);
+  } catch (error: unknown) {
+    console.error("[admin/orders] Error al eliminar pedido:", error);
+    throw new Error("No se pudo eliminar la activación");
   }
 }

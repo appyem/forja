@@ -1,0 +1,24 @@
+{
+  "name": "APPYGO - Todo el Streaming y digital. A un Clic.",
+  "short_name": "APPYGO",
+  "description": "Encuentra tus plataformas favoritas de streaming, IA, juegos, educación y herramientas digitales en un solo lugar. Una marca de AppyEmpresa S.A.S.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101C35",
+  "theme_color": "#1167E8",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/logo_final.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo_final.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

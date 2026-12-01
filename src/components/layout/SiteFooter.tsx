@@ -15,7 +15,7 @@ export function SiteFooter() {
               APPY<span className="text-appy-cyan-digital">GO</span>
             </h3>
             <p className="mt-2 text-sm font-medium text-appy-cyan-digital">
-              Todo lo digital. A un clic.
+              Todo el Streaming y digital. A un Clic.
             </p>
             <p className="mt-3 text-sm text-appy-white-tech/70">
               Encuentra tus plataformas favoritas de streaming, IA, juegos, educación y herramientas digitales en un solo lugar.
@@ -47,7 +47,7 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-3 text-sm text-appy-white-tech/70">
               <li>
                 <a 
-                  href="https://wa.me/573024645298?text=¡Hola%20APPYGO!%20👋%20Quiero%20saber%20más%20sobre%20sus%20servicios%20digitales.%20¿Podrían%20ayudarme?%20🚀"
+                  href="https://wa.me/573147662813?text=¡Hola%20APPYGO!%20👋%20Quiero%20saber%20más%20sobre%20sus%20servicios%20digitales.%20¿Podrían%20ayudarme?%20🚀"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 transition hover:text-appy-cyan-digital"

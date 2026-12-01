@@ -13,6 +13,9 @@ export type OrderStatus =
 // Estados de pago
 export type PaymentStatus = "pending" | "approved" | "rejected" | "refunded";
 
+// Estados de suscripción
+export type SubscriptionStatus = "active" | "expired" | "renewed";
+
 // Producto
 export interface Product {
   id: string;
@@ -21,7 +24,7 @@ export interface Product {
   description: string;
   categoryId: string;
   images: string[];
-  price: number; // En centavos o entero para evitar problemas de punto flotante (COP)
+  price: number;
   promotionalPrice?: number;
   sku: string;
   stock: number;
@@ -33,6 +36,7 @@ export interface Product {
     hasColors: boolean;
     maxTextLength?: number;
   };
+  planDuration?: number; // 1, 2, 3, 6, 8, 12 meses (opcional para no romper productos viejos)
   createdAt: Date;
   updatedAt: Date;
 }
@@ -56,8 +60,8 @@ export interface CartItem {
 // Pedido (Order)
 export interface Order {
   id: string;
-  userId: string; // ID del usuario de Firebase Auth (o "guest" si es invitado)
-  guestEmail?: string; // Para compras como invitado
+  userId: string;
+  guestEmail?: string;
   items: CartItem[];
   subtotal: number;
   shippingCost: number;
@@ -74,10 +78,30 @@ export interface Order {
   };
   status: OrderStatus;
   paymentStatus: PaymentStatus;
-  paymentMethod?: string; // ej: "wompi", "mercadopago", "nequi"
+  paymentMethod?: string;
   paymentReference?: string;
   createdAt: Date;
   updatedAt: Date;
+}
+
+// Suscripción (Subscription) - para el semáforo de renovaciones
+export interface Subscription {
+  id: string;
+  productId: string;
+  productName: string;
+  clientPhone: string;
+  clientName: string;
+  startDate: Date;
+  endDate: Date;
+  planDuration: number; // 1, 2, 3, 6, 8, 12 meses
+  status: SubscriptionStatus;
+  reminder1Week: boolean;
+  reminder2Days: boolean;
+  reminder1Day: boolean;
+  orderId?: string;
+  renewedFrom?: string;
+  createdAt: Date;
+  updatedAt?: Date;
 }
 
 // Usuario
