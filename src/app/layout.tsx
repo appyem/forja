@@ -7,7 +7,8 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "APPYGO - Servicios de streaming y suscripciones digitales",
+  metadataBase: new URL("https://forja-co-iota.vercel.app"),
+  title: "APPYGO - Todo el Streaming y digital. A un Clic.",
   description:
     "Plataforma de gestión de suscripciones digitales: Netflix, Spotify, Disney+, HBO Max y más. Activa tus servicios en minutos.",
   icons: {
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_CO",
     siteName: "APPYGO",
-    title: "APPYGO - Servicios de streaming y suscripciones digitales",
+    title: "APPYGO - Todo el Streaming y digital. A un Clic.",
     description:
       "Plataforma de gestión de suscripciones digitales: Netflix, Spotify, Disney+, HBO Max y más. Activa tus servicios en minutos.",
     images: [
@@ -26,13 +27,13 @@ export const metadata: Metadata = {
         url: "/appygo-logo.png",
         width: 1200,
         height: 630,
-        alt: "APPYGO Logo",
+        alt: "APPYGO - Todo el Streaming y digital. A un Clic.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "APPYGO - Servicios de streaming y suscripciones digitales",
+    title: "APPYGO - Todo el Streaming y digital. A un Clic.",
     description:
       "Plataforma de gestión de suscripciones digitales: Netflix, Spotify, Disney+, HBO Max y más.",
     images: ["/appygo-logo.png"],
