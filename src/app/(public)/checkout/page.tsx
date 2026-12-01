@@ -58,8 +58,8 @@ export default function CheckoutPage() {
 
     if (result.success) {
       // Abrir WhatsApp con el mensaje del pedido
-      const itemsList = result.items.map((item) => `• ${item.name} x${item.quantity}`).join("\n");
-      const message = `¡Hola APPYGO! 👋\n\nAcabo de hacer un pedido:\n\n${itemsList}\n\nTotal: ${formatCOP(result.total)}\n\nMis datos:\nNombre: ${result.fullName}\nTeléfono: ${result.phone}\n\n¿Cómo procedo con el pago? 🚀`;
+      const itemsList = items.map((item) => `• ${item.name} x${item.quantity}`).join("\n");
+      const message = `¡Hola APPYGO! 👋\n\nAcabo de hacer un pedido:\n\n${itemsList}\n\nTotal: ${formatCOP(total)}\n\nMis datos:\nNombre: ${data.fullName}\nTeléfono: ${data.phone}\n\n¿Cómo procedo con el pago? 🚀`;
       const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
       
       // Abrir WhatsApp en nueva pestaña
