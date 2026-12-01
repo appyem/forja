@@ -2,26 +2,69 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { createProduct } from '@/services/admin/products';
-import { compressAndConvertToBase64 } from '@/lib/utils';
 
 const APPYGO_CATEGORIES = [
-  { id: 'streaming', name: '🎬 Streaming', description: 'Netflix, Disney+, HBO, etc.' },
-  { id: 'music', name: '🎵 Música', description: 'Spotify, Apple Music, etc.' },
-  { id: 'gaming', name: '🎮 Gaming', description: 'Xbox Game Pass, PlayStation Plus, etc.' },
-  { id: 'software', name: '💻 Software', description: 'Office 365, Adobe, etc.' },
-  { id: 'education', name: '📚 Educación', description: 'Cursos online, certificaciones' },
-  { id: 'fitness', name: '💪 Fitness', description: 'Apps de ejercicio, nutrición' },
-  { id: 'productivity', name: '⚡ Productividad', description: 'Herramientas de trabajo' },
-  { id: 'entertainment', name: '🎭 Entretenimiento', description: 'Apps varias, suscripciones' },
+  { id: 'streaming', name: '🎬 APPYGO PLAY', description: 'Netflix, Disney+, HBO, etc.' },
+  { id: 'deportes', name: '⚽ APPYGO SPORTS', description: 'Deportes en vivo' },
+  { id: 'musica', name: '🎵 APPYGO MUSIC', description: 'Spotify, Apple Music, etc.' },
+  { id: 'productividad', name: '🛠️ APPYGO TOOLS', description: 'Office 365, Adobe, etc.' },
+  { id: 'ia', name: '🤖 APPYGO AI', description: 'ChatGPT, Midjourney, etc.' },
+  { id: 'educacion', name: '📚 APPYGO LEARN', description: 'Cursos online, certificaciones' },
+  { id: 'gaming', name: '🎮 APPYGO GAMING', description: 'Xbox Game Pass, PlayStation Plus, etc.' },
+  { id: 'especiales', name: '🎁 APPYGO BOX', description: 'Combos y productos especiales' },
 ];
 
 const PLAN_DURATIONS = [
   { value: 1, label: '1 mes' },
+  { value: 2, label: '2 meses' },
   { value: 3, label: '3 meses' },
   { value: 6, label: '6 meses' },
-  { value: 12, label: '1 año' },
+  { value: 8, label: '8 meses' },
+  { value: 12, label: '12 meses' },
 ];
+
+// Función de compresión de imágenes (inline, no depende de imports externos)
+const compressAndConvertToBase64 = (file: File, maxWidth = 800, quality = 0.7): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+
+    reader.onload = (event: ProgressEvent<FileReader>) => {
+      const img = document.createElement('img');
+      img.src = event.target?.result as string;
+
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+
+        if (!ctx) {
+          reject(new Error('No se pudo obtener el contexto del canvas'));
+          return;
+        }
+
+        ctx.drawImage(img, 0, 0, width, height);
+        const base64 = canvas.toDataURL('image/jpeg', quality);
+        resolve(base64);
+      };
+
+      img.onerror = (error: Event | string) => reject(error);
+    };
+
+    reader.onerror = (error: ProgressEvent<FileReader>) => reject(error);
+  });
+};
 
 export default function NewProductPage() {
   const router = useRouter();
@@ -34,35 +77,24 @@ export default function NewProductPage() {
     promotionalPrice: 0,
     stock: 0,
     sku: '',
-    images: [] as string[],
     planDuration: 1,
     isActive: true,
     allowsCustomization: false,
   });
+  const [images, setImages] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files) return;
-
-    const newImages: string[] = [];
-    for (let i = 0; i < files.length; i++) {
-      const base64 = await compressAndConvertToBase64(files[i]);
-      newImages.push(base64);
-    }
-
-    setFormData({ ...formData, images: [...formData.images, ...newImages] });
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const newImages = [...images, ...files].slice(0, 5);
+    setImages(newImages);
+    setImagePreviews(newImages.map((f) => URL.createObjectURL(f)));
   };
 
   const removeImage = (index: number) => {
-    const newImages = formData.images.filter((_, i) => i !== index);
-    setFormData({ ...formData, images: newImages });
-  };
-
-  const generateSlug = (name: string) => {
-    return name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
+    setImages(images.filter((_, i) => i !== index));
+    setImagePreviews(imagePreviews.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -70,10 +102,22 @@ export default function NewProductPage() {
     setIsSubmitting(true);
 
     try {
+      const base64Images = await Promise.all(
+        images.map((file) => compressAndConvertToBase64(file))
+      );
+
       await createProduct({
-        ...formData,
-        slug: generateSlug(formData.name),
+        name: formData.name,
+        description: formData.description,
+        categoryId: formData.categoryId,
+        price: formData.price,
         promotionalPrice: formData.promotionalPrice > 0 ? formData.promotionalPrice : undefined,
+        stock: formData.stock,
+        sku: formData.sku,
+        images: base64Images,
+        planDuration: formData.planDuration,
+        isActive: formData.isActive,
+        allowsCustomization: formData.allowsCustomization,
       });
       router.push('/admin/productos');
     } catch (error) {
@@ -86,7 +130,14 @@ export default function NewProductPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold text-appy-cyan-digital mb-8">Nuevo Producto APPYGO</h1>
+      <Link
+        href="/admin/productos"
+        className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-appy-white-tech/60 transition hover:text-appy-cyan-digital"
+      >
+        ← Volver a servicios
+      </Link>
+
+      <h1 className="text-3xl font-bold text-appy-cyan-digital mb-8">Nuevo Servicio APPYGO</h1>
 
       <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
         <div className="bg-appy-blue-deep p-6 rounded-xl border border-appy-cyan-digital/20">
@@ -94,13 +145,14 @@ export default function NewProductPage() {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-appy-white-tech/80 mb-2">Nombre del producto *</label>
+              <label className="block text-appy-white-tech/80 mb-2">Nombre del servicio *</label>
               <input
                 type="text"
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white"
+                placeholder="Ej: Netflix Premium 1 Mes"
               />
             </div>
 
@@ -112,11 +164,12 @@ export default function NewProductPage() {
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={4}
                 className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white"
+                placeholder="Describe el servicio, dispositivos compatibles, beneficios..."
               />
             </div>
 
             <div>
-              <label className="block text-appy-white-tech/80 mb-2">Categoría *</label>
+              <label className="block text-appy-white-tech/80 mb-2">Categoría APPYGO *</label>
               <select
                 value={formData.categoryId}
                 onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
@@ -138,17 +191,18 @@ export default function NewProductPage() {
                 value={formData.sku}
                 onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
                 className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white"
+                placeholder="Ej: APPYGO-PLAY-NET-1M"
               />
             </div>
           </div>
         </div>
 
         <div className="bg-appy-blue-deep p-6 rounded-xl border border-appy-cyan-digital/20">
-          <h2 className="text-xl font-semibold text-white mb-4">Precio y Stock</h2>
+          <h2 className="text-xl font-semibold text-white mb-4">Precio, Stock y Duración</h2>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-appy-white-tech/80 mb-2">Precio normal *</label>
+              <label className="block text-appy-white-tech/80 mb-2">Precio normal (COP) *</label>
               <input
                 type="number"
                 required
@@ -161,7 +215,7 @@ export default function NewProductPage() {
             </div>
 
             <div>
-              <label className="block text-appy-white-tech/80 mb-2">Precio promocional</label>
+              <label className="block text-appy-white-tech/80 mb-2">Precio promocional (COP)</label>
               <input
                 type="number"
                 min="0"
@@ -173,7 +227,7 @@ export default function NewProductPage() {
             </div>
 
             <div>
-              <label className="block text-appy-white-tech/80 mb-2">Stock *</label>
+              <label className="block text-appy-white-tech/80 mb-2">Stock (códigos) *</label>
               <input
                 type="number"
                 required
@@ -202,27 +256,27 @@ export default function NewProductPage() {
         </div>
 
         <div className="bg-appy-blue-deep p-6 rounded-xl border border-appy-cyan-digital/20">
-          <h2 className="text-xl font-semibold text-white mb-4">Imágenes</h2>
+          <h2 className="text-xl font-semibold text-white mb-4">Imágenes (se comprimen automáticamente)</h2>
 
           <div>
             <label className="block text-appy-white-tech/80 mb-2">
-              Subir imágenes (se pueden seleccionar múltiples)
+              Subir imágenes (máximo 5, se convierten a Base64)
             </label>
             <input
               type="file"
               accept="image/*"
               multiple
-              onChange={handleImageUpload}
+              onChange={handleImageChange}
               className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-appy-cyan-digital file:text-appy-blue-deep file:font-semibold hover:file:bg-appy-cyan-digital/90"
             />
           </div>
 
-          {formData.images.length > 0 && (
+          {imagePreviews.length > 0 && (
             <div className="mt-4 grid grid-cols-3 gap-3">
-              {formData.images.map((img, index) => (
+              {imagePreviews.map((preview, index) => (
                 <div key={index} className="relative group">
                   <img
-                    src={img}
+                    src={preview}
                     alt={`Preview ${index + 1}`}
                     className="w-full h-32 object-cover rounded-lg border border-appy-cyan-digital/20"
                   />
@@ -250,7 +304,7 @@ export default function NewProductPage() {
                 onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
                 className="w-5 h-5 text-appy-cyan-digital bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded focus:ring-appy-cyan-digital"
               />
-              <span className="text-appy-white-tech/80">Producto activo</span>
+              <span className="text-appy-white-tech/80">Servicio activo (visible en la tienda)</span>
             </label>
 
             <label className="flex items-center gap-3 cursor-pointer">
@@ -260,7 +314,7 @@ export default function NewProductPage() {
                 onChange={(e) => setFormData({ ...formData, allowsCustomization: e.target.checked })}
                 className="w-5 h-5 text-appy-cyan-digital bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded focus:ring-appy-cyan-digital"
               />
-              <span className="text-appy-white-tech/80">Permite personalización</span>
+              <span className="text-appy-white-tech/80">Permite personalización (solo APPYGO BOX)</span>
             </label>
           </div>
         </div>
@@ -271,7 +325,7 @@ export default function NewProductPage() {
             disabled={isSubmitting}
             className="flex-1 bg-appy-cyan-digital text-appy-blue-deep font-bold py-3 rounded-lg hover:bg-appy-cyan-digital/90 disabled:opacity-50"
           >
-            {isSubmitting ? 'Creando...' : 'Crear Producto'}
+            {isSubmitting ? 'Creando...' : 'Crear Servicio'}
           </button>
           <button
             type="button"
