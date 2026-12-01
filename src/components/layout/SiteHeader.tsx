@@ -62,7 +62,6 @@ export function SiteHeader() {
             <Home className="h-4 w-4" /> Inicio
           </Link>
           
-          {/* ✅ FIX PC: onMouseEnter/onMouseLeave SOLO en el contenedor padre */}
           <div
             className="relative"
             onMouseEnter={() => setIsCategoriesOpen(true)}
