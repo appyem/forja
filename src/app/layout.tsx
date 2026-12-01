@@ -8,9 +8,13 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://forja-co-iota.vercel.app"),
-  title: "APPYGO - Todo el Streaming y digital. A un Clic.",
+  title: "APPYGO - Streaming y servicios digitales 100% originales",
   description:
-    "Plataforma de gestión de suscripciones digitales: Netflix, Spotify, Disney+, HBO Max y más. Activa tus servicios en minutos.",
+    "Netflix, Spotify, Disney+, HBO Max, IA, Gaming y más. Servicios digitales 100% originales con entrega inmediata. Una marca de AppyEmpresa S.A.S.",
+  keywords: ["streaming", "original", "Netflix", "Spotify", "Disney+", "servicios digitales", "APPYGO"],
+  authors: [{ name: "AppyEmpresa S.A.S." }],
+  creator: "APPYGO",
+  publisher: "AppyEmpresa S.A.S.",
   icons: {
     icon: [{ url: "/appygo-logo.png", type: "image/png" }],
     apple: [{ url: "/appygo-logo.png", sizes: "180x180", type: "image/png" }],
@@ -18,24 +22,25 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "es_CO",
+    url: "https://forja-co-iota.vercel.app",
     siteName: "APPYGO",
-    title: "APPYGO - Todo el Streaming y digital. A un Clic.",
+    title: "APPYGO - Streaming y servicios digitales 100% originales",
     description:
-      "Plataforma de gestión de suscripciones digitales: Netflix, Spotify, Disney+, HBO Max y más. Activa tus servicios en minutos.",
+      "Netflix, Spotify, Disney+, HBO Max, IA, Gaming y más. Servicios digitales 100% originales con entrega inmediata. Una marca de AppyEmpresa S.A.S.",
     images: [
       {
         url: "/appygo-logo.png",
         width: 1200,
         height: 630,
-        alt: "APPYGO - Todo el Streaming y digital. A un Clic.",
+        alt: "APPYGO - Streaming y servicios digitales 100% originales",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "APPYGO - Todo el Streaming y digital. A un Clic.",
+    title: "APPYGO - Streaming y servicios digitales 100% originales",
     description:
-      "Plataforma de gestión de suscripciones digitales: Netflix, Spotify, Disney+, HBO Max y más.",
+      "Netflix, Spotify, Disney+, HBO Max, IA, Gaming y más. Servicios digitales 100% originales con entrega inmediata.",
     images: ["/appygo-logo.png"],
   },
 };
