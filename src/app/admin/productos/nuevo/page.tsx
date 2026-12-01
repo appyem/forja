@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createProduct } from '@/services/admin/products';
+import { compressAndConvertToBase64 } from '@/lib/utils';
 
 const APPYGO_CATEGORIES = [
   { id: 'streaming', name: '🎬 Streaming', description: 'Netflix, Disney+, HBO, etc.' },
@@ -39,6 +40,31 @@ export default function NewProductPage() {
     allowsCustomization: false,
   });
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+
+    const newImages: string[] = [];
+    for (let i = 0; i < files.length; i++) {
+      const base64 = await compressAndConvertToBase64(files[i]);
+      newImages.push(base64);
+    }
+
+    setFormData({ ...formData, images: [...formData.images, ...newImages] });
+  };
+
+  const removeImage = (index: number) => {
+    const newImages = formData.images.filter((_, i) => i !== index);
+    setFormData({ ...formData, images: newImages });
+  };
+
+  const generateSlug = (name: string) => {
+    return name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -46,6 +72,7 @@ export default function NewProductPage() {
     try {
       await createProduct({
         ...formData,
+        slug: generateSlug(formData.name),
         promotionalPrice: formData.promotionalPrice > 0 ? formData.promotionalPrice : undefined,
       });
       router.push('/admin/productos');
@@ -60,11 +87,11 @@ export default function NewProductPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold text-appy-cyan-digital mb-8">Nuevo Producto APPYGO</h1>
-      
+
       <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
         <div className="bg-appy-blue-deep p-6 rounded-xl border border-appy-cyan-digital/20">
           <h2 className="text-xl font-semibold text-white mb-4">Información Básica</h2>
-          
+
           <div className="space-y-4">
             <div>
               <label className="block text-appy-white-tech/80 mb-2">Nombre del producto *</label>
@@ -118,7 +145,7 @@ export default function NewProductPage() {
 
         <div className="bg-appy-blue-deep p-6 rounded-xl border border-appy-cyan-digital/20">
           <h2 className="text-xl font-semibold text-white mb-4">Precio y Stock</h2>
-          
+
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-appy-white-tech/80 mb-2">Precio normal *</label>
@@ -176,16 +203,65 @@ export default function NewProductPage() {
 
         <div className="bg-appy-blue-deep p-6 rounded-xl border border-appy-cyan-digital/20">
           <h2 className="text-xl font-semibold text-white mb-4">Imágenes</h2>
-          
+
           <div>
-            <label className="block text-appy-white-tech/80 mb-2">URLs de imágenes (una por línea)</label>
-            <textarea
-              value={formData.images.join('\n')}
-              onChange={(e) => setFormData({ ...formData, images: e.target.value.split('\n').filter(url => url.trim()) })}
-              rows={4}
-              placeholder="https://ejemplo.com/imagen1.jpg&#10;https://ejemplo.com/imagen2.jpg"
-              className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white"
+            <label className="block text-appy-white-tech/80 mb-2">
+              Subir imágenes (se pueden seleccionar múltiples)
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleImageUpload}
+              className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-appy-cyan-digital file:text-appy-blue-deep file:font-semibold hover:file:bg-appy-cyan-digital/90"
             />
+          </div>
+
+          {formData.images.length > 0 && (
+            <div className="mt-4 grid grid-cols-3 gap-3">
+              {formData.images.map((img, index) => (
+                <div key={index} className="relative group">
+                  <img
+                    src={img}
+                    alt={`Preview ${index + 1}`}
+                    className="w-full h-32 object-cover rounded-lg border border-appy-cyan-digital/20"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeImage(index)}
+                    className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-appy-blue-deep p-6 rounded-xl border border-appy-cyan-digital/20">
+          <h2 className="text-xl font-semibold text-white mb-4">Opciones</h2>
+
+          <div className="space-y-3">
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={formData.isActive}
+                onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                className="w-5 h-5 text-appy-cyan-digital bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded focus:ring-appy-cyan-digital"
+              />
+              <span className="text-appy-white-tech/80">Producto activo</span>
+            </label>
+
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={formData.allowsCustomization}
+                onChange={(e) => setFormData({ ...formData, allowsCustomization: e.target.checked })}
+                className="w-5 h-5 text-appy-cyan-digital bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded focus:ring-appy-cyan-digital"
+              />
+              <span className="text-appy-white-tech/80">Permite personalización</span>
+            </label>
           </div>
         </div>
 
