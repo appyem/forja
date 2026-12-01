@@ -1,54 +1,160 @@
-import { collection, addDoc, updateDoc, deleteDoc, doc, getDocs, query, where, orderBy } from 'firebase/firestore';
-import { db } from '@/lib/firebase/config';
-import { Product } from '@/lib/types';
+import {
+  collection,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc,
+  getDocs,
+  getDoc,
+  query,
+  where,
+  orderBy,
+  serverTimestamp,
+  deleteField,
+} from "firebase/firestore";
+import { db } from "@/lib/firebase/client";
+import type { Product } from "@/lib/types";
+import { slugify } from "@/lib/utils/format";
 
-const PRODUCTS_COLLECTION = 'products';
+async function generateUniqueSlug(name: string, excludeId?: string): Promise<string> {
+  const baseSlug = slugify(name);
+  let slug = baseSlug;
+  let counter = 1;
 
-export async function getProducts(): Promise<Product[]> {
-  const q = query(collection(db, PRODUCTS_COLLECTION), orderBy('createdAt', 'desc'));
-  const snapshot = await getDocs(q);
-  return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
+  while (true) {
+    const q = query(collection(db, "products"), where("slug", "==", slug));
+    const snapshot = await getDocs(q);
+
+    if (snapshot.empty || (snapshot.docs.length === 1 && snapshot.docs[0].id === excludeId)) {
+      return slug;
+    }
+
+    slug = `${baseSlug}-${counter}`;
+    counter++;
+  }
+}
+
+export async function createProduct(
+  productData: Omit<Product, "id" | "slug" | "createdAt" | "updatedAt">
+): Promise<string> {
+  try {
+    const slug = await generateUniqueSlug(productData.name);
+
+    const docRef = await addDoc(collection(db, "products"), {
+      ...productData,
+      slug,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    return docRef.id;
+  } catch (error: unknown) {
+    console.error("[admin/products] Error al crear producto:", error);
+    throw new Error("No se pudo crear el producto. Intenta de nuevo.");
+  }
+}
+
+export async function updateProduct(
+  productId: string,
+  productData: Omit<Partial<Omit<Product, "id" | "createdAt" | "updatedAt">>, "promotionalPrice"> & {
+    promotionalPrice?: number | null;
+  }
+): Promise<void> {
+  try {
+    const updateData: Record<string, unknown> = {
+      ...productData,
+      updatedAt: serverTimestamp(),
+    };
+
+    if (productData.promotionalPrice === null) {
+      updateData.promotionalPrice = deleteField();
+    }
+
+    if (productData.customizationOptions === undefined) {
+      updateData.customizationOptions = deleteField();
+    }
+
+    if (productData.name) {
+      const newSlug = await generateUniqueSlug(productData.name, productId);
+      updateData.slug = newSlug;
+    }
+
+    await updateDoc(doc(db, "products", productId), updateData);
+  } catch (error: unknown) {
+    console.error("[admin/products] Error al actualizar producto:", error);
+    throw new Error("No se pudo actualizar el producto. Intenta de nuevo.");
+  }
+}
+
+export async function deleteProduct(productId: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, "products", productId));
+  } catch (error: unknown) {
+    console.error("[admin/products] Error al eliminar producto:", error);
+    throw new Error("No se pudo eliminar el producto. Intenta de nuevo.");
+  }
+}
+
+export async function getAllProductsForAdmin(): Promise<Product[]> {
+  try {
+    const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
+    const snapshot = await getDocs(q);
+
+    return snapshot.docs.map((doc) => {
+      const data = doc.data();
+      return {
+        id: doc.id,
+        ...data,
+        createdAt: data.createdAt?.toDate?.() ?? new Date(),
+        updatedAt: data.updatedAt?.toDate?.() ?? new Date(),
+      } as Product;
+    });
+  } catch (error: unknown) {
+    console.error("[admin/products] Error al obtener productos:", error);
+    return [];
+  }
 }
 
 export async function getActiveProducts(): Promise<Product[]> {
-  const q = query(
-    collection(db, PRODUCTS_COLLECTION),
-    where('isActive', '==', true),
-    orderBy('createdAt', 'desc')
-  );
-  const snapshot = await getDocs(q);
-  return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
+  try {
+    const q = query(
+      collection(db, "products"),
+      where("isActive", "==", true),
+      orderBy("createdAt", "desc")
+    );
+    const snapshot = await getDocs(q);
+
+    return snapshot.docs.map((doc) => {
+      const data = doc.data();
+      return {
+        id: doc.id,
+        ...data,
+        createdAt: data.createdAt?.toDate?.() ?? new Date(),
+        updatedAt: data.updatedAt?.toDate?.() ?? new Date(),
+      } as Product;
+    });
+  } catch (error: unknown) {
+    console.error("[admin/products] Error al obtener productos activos:", error);
+    return [];
+  }
 }
 
-export async function getProductsByCategory(categoryId: string): Promise<Product[]> {
-  const q = query(
-    collection(db, PRODUCTS_COLLECTION),
-    where('categoryId', '==', categoryId),
-    where('isActive', '==', true)
-  );
-  const snapshot = await getDocs(q);
-  return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
-}
+export async function getProductById(productId: string): Promise<Product | null> {
+  try {
+    const docRef = doc(db, "products", productId);
+    const docSnap = await getDoc(docRef);
 
-export async function createProduct(product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
-  const now = new Date().toISOString();
-  const docRef = await addDoc(collection(db, PRODUCTS_COLLECTION), {
-    ...product,
-    createdAt: now,
-    updatedAt: now,
-  });
-  return docRef.id;
-}
+    if (!docSnap.exists()) return null;
 
-export async function updateProduct(id: string, updates: Partial<Product>): Promise<void> {
-  const docRef = doc(db, PRODUCTS_COLLECTION, id);
-  await updateDoc(docRef, {
-    ...updates,
-    updatedAt: new Date().toISOString(),
-  });
-}
-
-export async function deleteProduct(id: string): Promise<void> {
-  const docRef = doc(db, PRODUCTS_COLLECTION, id);
-  await deleteDoc(docRef);
+    const data = docSnap.data();
+    return {
+      id: docSnap.id,
+      ...data,
+      createdAt: data.createdAt?.toDate?.() ?? new Date(),
+      updatedAt: data.updatedAt?.toDate?.() ?? new Date(),
+    } as Product;
+  } catch (error: unknown) {
+    console.error("[admin/products] Error al obtener producto:", error);
+    return null;
+  }
 }

@@ -27,7 +27,6 @@ export default function NewProductPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
-    slug: '',
     description: '',
     categoryId: 'streaming',
     price: 0,
@@ -37,14 +36,8 @@ export default function NewProductPage() {
     images: [] as string[],
     planDuration: 1,
     isActive: true,
+    allowsCustomization: false,
   });
-
-  const generateSlug = (name: string) => {
-    return name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,7 +46,6 @@ export default function NewProductPage() {
     try {
       await createProduct({
         ...formData,
-        slug: generateSlug(formData.name),
         promotionalPrice: formData.promotionalPrice > 0 ? formData.promotionalPrice : undefined,
       });
       router.push('/admin/productos');

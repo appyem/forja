@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { getProducts, deleteProduct } from '@/services/admin/products';
+import { getAllProductsForAdmin, deleteProduct } from '@/services/admin/products';
 import { Product } from '@/lib/types';
-import { formatCOP } from '@/lib/utils';
+import { formatCOP } from '@/lib/utils/format';
 
 const APPYGO_CATEGORIES: Record<string, string> = {
   streaming: '🎬 Streaming',
@@ -27,7 +27,7 @@ export default function ProductsPage() {
 
   const loadProducts = async () => {
     try {
-      const data = await getProducts();
+      const data = await getAllProductsForAdmin();
       setProducts(data);
     } catch (error) {
       console.error('Error loading products:', error);
