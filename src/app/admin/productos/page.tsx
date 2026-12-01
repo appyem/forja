@@ -123,7 +123,7 @@ export default function ProductsPage() {
                 </div>
                 <div className="flex gap-2">
                   <Link
-                    href={`/admin/productos/${product.id}/editar`}
+                    href={`/admin/productos/${product.id}`}
                     className="px-4 py-2 bg-appy-blue-deep border border-appy-cyan-digital/30 text-white rounded-lg hover:bg-appy-cyan-digital/10"
                   >
                     Editar

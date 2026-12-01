@@ -25,50 +25,10 @@ const PLAN_DURATIONS = [
   { value: 12, label: '12 meses' },
 ];
 
-// Función de compresión de imágenes (inline, no depende de imports externos)
-const compressAndConvertToBase64 = (file: File, maxWidth = 800, quality = 0.7): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-
-    reader.onload = (event: ProgressEvent<FileReader>) => {
-      const img = document.createElement('img');
-      img.src = event.target?.result as string;
-
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxWidth) {
-          height = Math.round((height * maxWidth) / width);
-          width = maxWidth;
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-
-        if (!ctx) {
-          reject(new Error('No se pudo obtener el contexto del canvas'));
-          return;
-        }
-
-        ctx.drawImage(img, 0, 0, width, height);
-        const base64 = canvas.toDataURL('image/jpeg', quality);
-        resolve(base64);
-      };
-
-      img.onerror = (error: Event | string) => reject(error);
-    };
-
-    reader.onerror = (error: ProgressEvent<FileReader>) => reject(error);
-  });
-};
-
 export default function NewProductPage() {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasPromotionalPrice, setHasPromotionalPrice] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -81,40 +41,21 @@ export default function NewProductPage() {
     isActive: true,
     allowsCustomization: false,
   });
-  const [images, setImages] = useState<File[]>([]);
-  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
-
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    const newImages = [...images, ...files].slice(0, 5);
-    setImages(newImages);
-    setImagePreviews(newImages.map((f) => URL.createObjectURL(f)));
-  };
-
-  const removeImage = (index: number) => {
-    setImages(images.filter((_, i) => i !== index));
-    setImagePreviews(imagePreviews.filter((_, i) => i !== index));
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
     try {
-      const base64Images = await Promise.all(
-        images.map((file) => compressAndConvertToBase64(file))
-      );
-
       await createProduct({
         name: formData.name,
         description: formData.description,
         categoryId: formData.categoryId,
         price: formData.price,
-        promotionalPrice: formData.promotionalPrice > 0 ? formData.promotionalPrice : undefined,
+        promotionalPrice: hasPromotionalPrice && formData.promotionalPrice > 0 ? formData.promotionalPrice : undefined,
         stock: formData.stock,
         sku: formData.sku,
-        images: base64Images,
+        images: [],
         planDuration: formData.planDuration,
         isActive: formData.isActive,
         allowsCustomization: formData.allowsCustomization,
@@ -222,7 +163,10 @@ export default function NewProductPage() {
                 step="1000"
                 value={formData.promotionalPrice}
                 onChange={(e) => setFormData({ ...formData, promotionalPrice: parseInt(e.target.value) || 0 })}
-                className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white"
+                disabled={!hasPromotionalPrice}
+                className={`w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white ${
+                  !hasPromotionalPrice ? 'opacity-50 cursor-not-allowed' : ''
+                }`}
               />
             </div>
 
@@ -253,44 +197,23 @@ export default function NewProductPage() {
               </select>
             </div>
           </div>
-        </div>
 
-        <div className="bg-appy-blue-deep p-6 rounded-xl border border-appy-cyan-digital/20">
-          <h2 className="text-xl font-semibold text-white mb-4">Imágenes (se comprimen automáticamente)</h2>
-
-          <div>
-            <label className="block text-appy-white-tech/80 mb-2">
-              Subir imágenes (máximo 5, se convierten a Base64)
+          <div className="mt-4">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={hasPromotionalPrice}
+                onChange={(e) => {
+                  setHasPromotionalPrice(e.target.checked);
+                  if (!e.target.checked) {
+                    setFormData({ ...formData, promotionalPrice: 0 });
+                  }
+                }}
+                className="w-4 h-4 text-appy-cyan-digital bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded focus:ring-appy-cyan-digital"
+              />
+              <span className="text-appy-white-tech/80">Activar precio promocional</span>
             </label>
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleImageChange}
-              className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-appy-cyan-digital file:text-appy-blue-deep file:font-semibold hover:file:bg-appy-cyan-digital/90"
-            />
           </div>
-
-          {imagePreviews.length > 0 && (
-            <div className="mt-4 grid grid-cols-3 gap-3">
-              {imagePreviews.map((preview, index) => (
-                <div key={index} className="relative group">
-                  <img
-                    src={preview}
-                    alt={`Preview ${index + 1}`}
-                    className="w-full h-32 object-cover rounded-lg border border-appy-cyan-digital/20"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeImage(index)}
-                    className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
 
         <div className="bg-appy-blue-deep p-6 rounded-xl border border-appy-cyan-digital/20">
