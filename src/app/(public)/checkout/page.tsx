@@ -13,13 +13,13 @@ import { formatCOP } from "@/lib/utils/format";
 import { createOrder } from "@/actions/checkout";
 
 const SHIPPING_COST = 0;
+const WHATSAPP_NUMBER = "573147662813";
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, getSubtotal, getItemCount, clearCart } = useCartStore();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [justSubmitted, setJustSubmitted] = useState(false);
-
   const subtotal = getSubtotal();
   const total = subtotal + SHIPPING_COST;
   const itemCount = getItemCount();
@@ -57,6 +57,15 @@ export default function CheckoutPage() {
     });
 
     if (result.success) {
+      // Abrir WhatsApp con el mensaje del pedido
+      const itemsList = result.items.map((item) => `• ${item.name} x${item.quantity}`).join("\n");
+      const message = `¡Hola APPYGO! 👋\n\nAcabo de hacer un pedido:\n\n${itemsList}\n\nTotal: ${formatCOP(result.total)}\n\nMis datos:\nNombre: ${result.fullName}\nTeléfono: ${result.phone}\n\n¿Cómo procedo con el pago? 🚀`;
+      const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      
+      // Abrir WhatsApp en nueva pestaña
+      window.open(whatsappUrl, "_blank");
+      
+      // Limpiar carrito y redirigir
       clearCart();
       router.push("/?success=true");
     } else {
@@ -124,7 +133,7 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          {/* 2. Forma de Activación (intacta, como pediste) */}
+          {/* 2. Forma de Activación */}
           <div className="rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 p-6">
             <h2 className="mb-4 text-lg font-bold text-white">2. Forma de Activación</h2>
             <div className="space-y-3">
@@ -136,7 +145,6 @@ export default function CheckoutPage() {
                   <p className="text-xs text-appy-white-tech/60">Confirma tu pedido y recibe instrucciones de pago. Tu código se activa tras confirmar.</p>
                 </div>
               </label>
-
               <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-appy-cyan-digital/20 p-4 opacity-50">
                 <input type="radio" value="mercadopago" disabled className="h-4 w-4" />
                 <CreditCard className="h-5 w-5 text-appy-white-tech/40" />
@@ -175,7 +183,6 @@ export default function CheckoutPage() {
         <div className="lg:col-span-1">
           <div className="sticky top-24 rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 p-6 shadow-xl">
             <h2 className="text-lg font-bold text-white">Resumen de activación</h2>
-
             <div className="mt-4 max-h-64 space-y-4 overflow-y-auto pr-2">
               {items.map((item) => (
                 <div key={item.productId} className="flex gap-3">
@@ -192,7 +199,6 @@ export default function CheckoutPage() {
                 </div>
               ))}
             </div>
-
             <div className="mt-6 space-y-3 border-t border-appy-cyan-digital/10 pt-4 text-sm">
               <div className="flex justify-between text-appy-white-tech/70">
                 <span>Subtotal ({itemCount} servicios)</span>
@@ -210,7 +216,6 @@ export default function CheckoutPage() {
                 <p className="mt-1 text-xs text-appy-white-tech/50">Impuestos incluidos</p>
               </div>
             </div>
-
             <div className="mt-6 flex items-center gap-2 rounded-xl border border-appy-cyan-digital/20 bg-appy-cyan-digital/10 p-3 text-xs text-appy-cyan-digital">
               <CheckCircle className="h-4 w-4 flex-shrink-0" />
               <span>Activación segura. Recibe tu código por WhatsApp tras confirmar el pago.</span>

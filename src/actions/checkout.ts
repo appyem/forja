@@ -43,7 +43,14 @@ export async function createOrder(data: CreateOrderParams) {
 
     const docRef = await addDoc(collection(db, "orders"), orderData);
 
-    return { success: true, orderId: docRef.id };
+    return { 
+      success: true, 
+      orderId: docRef.id,
+      phone: data.phone,
+      items: data.items,
+      fullName: data.fullName,
+      total: data.total
+    };
   } catch (error: unknown) {
     console.error("[actions/checkout] Error al crear pedido:", error);
     return { success: false, error: "No se pudo procesar el pedido. Intenta de nuevo." };
