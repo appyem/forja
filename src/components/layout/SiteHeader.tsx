@@ -17,7 +17,6 @@ const appyCategories = [
   { slug: "especiales", name: "APPYGO BOX", emoji: "🎁", href: "/catalogo?cat=especiales" },
 ];
 
-// ✅ SSR-safe: servidor=0, cliente=valor real. Sin hydration mismatch, sin setState en effect.
 function getSnapshot() {
   return useCartStore.getState().getItemCount();
 }
@@ -62,21 +61,19 @@ export function SiteHeader() {
           <Link href="/" className="flex items-center gap-1 transition hover:text-appy-cyan-digital">
             <Home className="h-4 w-4" /> Inicio
           </Link>
-          <div className="relative">
+          <div
+            className="relative"
+            onMouseEnter={() => setIsCategoriesOpen(true)}
+            onMouseLeave={() => setIsCategoriesOpen(false)}
+          >
             <button
               onClick={() => setIsCategoriesOpen(!isCategoriesOpen)}
-              onMouseEnter={() => setIsCategoriesOpen(true)}
-              onMouseLeave={() => setIsCategoriesOpen(false)}
               className="flex items-center gap-1 transition hover:text-appy-cyan-digital"
             >
               Categorías <ChevronDown className="h-4 w-4" />
             </button>
             {isCategoriesOpen && (
-              <div
-                onMouseEnter={() => setIsCategoriesOpen(true)}
-                onMouseLeave={() => setIsCategoriesOpen(false)}
-                className="absolute top-full left-0 mt-2 w-72 rounded-xl border border-appy-cyan-digital/20 bg-appy-blue-deep/95 backdrop-blur-md p-3 shadow-2xl"
-              >
+              <div className="absolute top-full left-0 mt-2 w-72 rounded-xl border border-appy-cyan-digital/20 bg-appy-blue-deep/95 backdrop-blur-md p-3 shadow-2xl">
                 <div className="grid grid-cols-2 gap-2">
                   {appyCategories.map((cat) => (
                     <Link
@@ -97,6 +94,20 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1">
+          <Link
+            href="/"
+            aria-label="Inicio"
+            className="rounded-lg p-2 text-appy-white-tech transition hover:bg-white/10 lg:hidden"
+          >
+            <Home className="h-5 w-5" />
+          </Link>
+          <Link
+            href="/catalogo"
+            aria-label="Catálogo"
+            className="rounded-lg p-2 text-appy-white-tech transition hover:bg-white/10 lg:hidden"
+          >
+            <ShoppingBag className="h-5 w-5" />
+          </Link>
           <button type="button" aria-label="Buscar" className="rounded-lg p-2 text-appy-white-tech transition hover:bg-white/10">
             <Search className="h-5 w-5" aria-hidden="true" />
           </button>
