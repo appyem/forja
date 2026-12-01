@@ -3,8 +3,8 @@ import { AdminGuard } from "@/components/auth/AdminGuard";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 
 export const metadata: Metadata = {
-  title: "Panel de Administración | FORJA",
-  description: "Gestión de productos, pedidos y usuarios de FORJA.",
+  title: "Panel de Administración | APPYGO",
+  description: "Gestión de productos, pedidos y usuarios de APPYGO.",
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

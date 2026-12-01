@@ -40,7 +40,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const finalPrice = getFinalPrice(product.price, product.promotionalPrice);
   const discount = getDiscountPercentage(product.price, product.promotionalPrice);
-  const mainImage = product.images[0] || "/logo-FORJA.png";
+  const mainImage = product.images[0] || "/logo-APPYGO.png";
   const isOutOfStock = product.stock <= 0;
 
   return (

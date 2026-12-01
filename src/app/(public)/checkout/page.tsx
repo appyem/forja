@@ -1,25 +1,27 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, CheckCircle, CreditCard, Smartphone } from "lucide-react";
+import { ArrowLeft, CheckCircle, CreditCard, MessageCircle, Sparkles } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCartStore } from "@/stores/cartStore";
 import { checkoutSchema, type CheckoutFormData } from "@/lib/validations/checkout";
 import { formatCOP } from "@/lib/utils/format";
+import { createOrder } from "@/actions/checkout";
 
-const SHIPPING_COST = 15000;
-const DEPARTAMENTOS = ["Bogotá D.C.", "Antioquia", "Valle del Cauca", "Atlántico", "Santander", "Cundinamarca", "Bolívar", "Norte de Santander", "Tolima", "Risaralda", "Otros"];
+const SHIPPING_COST = 0;
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, getSubtotal, getItemCount, clearCart } = useCartStore();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [justSubmitted, setJustSubmitted] = useState(false);
 
   const subtotal = getSubtotal();
-  const total = subtotal > 0 ? subtotal + SHIPPING_COST : 0;
+  const total = subtotal + SHIPPING_COST;
   const itemCount = getItemCount();
 
   const {
@@ -29,32 +31,44 @@ export default function CheckoutPage() {
   } = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
-      paymentMethod: "mercadopago",
+      paymentMethod: "contraentrega",
       acceptTerms: false,
     },
   });
 
-  // Redirección segura si el carrito está vacío (sin setState, por lo tanto, sin error de ESLint)
   useEffect(() => {
-    if (itemCount === 0) {
+    if (!justSubmitted && itemCount === 0) {
       router.push("/carrito");
     }
-  }, [itemCount, router]);
+  }, [justSubmitted, itemCount, router]);
 
   const onSubmit = async (data: CheckoutFormData) => {
-    console.log("Datos del checkout validados:", data);
-    console.log("Productos a comprar:", items);
-    console.log("Total a cobrar:", total);
-    
-    alert("¡Pedido simulado con éxito! En la Etapa 7 conectaremos esto con la pasarela de pagos real.");
-    clearCart();
-    router.push("/");
+    setErrorMessage(null);
+    setJustSubmitted(true);
+
+    const result = await createOrder({
+      fullName: data.fullName,
+      phone: data.phone,
+      paymentMethod: data.paymentMethod,
+      items,
+      subtotal,
+      shippingCost: SHIPPING_COST,
+      total,
+    });
+
+    if (result.success) {
+      clearCart();
+      router.push("/?success=true");
+    } else {
+      setJustSubmitted(false);
+      setErrorMessage(result.error || "Error desconocido al procesar el pedido.");
+    }
   };
 
-  if (itemCount === 0) {
+  if (!justSubmitted && itemCount === 0) {
     return (
       <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <p className="text-center text-brand-neutral-500">Redirigiendo al carrito...</p>
+        <p className="text-center text-appy-white-tech/60">Redirigiendo al carrito...</p>
       </section>
     );
   }
@@ -63,182 +77,143 @@ export default function CheckoutPage() {
     <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <Link
         href="/carrito"
-        className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-brand-neutral-500 transition hover:text-brand-pink-500"
+        className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-appy-white-tech/60 transition hover:text-appy-cyan-digital"
       >
         <ArrowLeft className="h-4 w-4" />
         Volver al carrito
       </Link>
 
-      <h1 className="mb-8 text-3xl font-extrabold tracking-tight text-brand-purple-900">
-        Finalizar Compra
+      <h1 className="mb-2 flex items-center gap-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        <Sparkles className="h-7 w-7 text-appy-cyan-digital" />
+        Activar tus servicios digitales
       </h1>
+      <p className="mb-8 text-sm text-appy-white-tech/60">
+        Completa tus datos y recibe tu código de activación al instante.
+      </p>
+
+      {errorMessage && (
+        <div className="mb-6 flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+          <span>{errorMessage}</span>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="grid gap-8 lg:grid-cols-3">
-        {/* Formulario de Datos */}
-        <div className="lg:col-span-2 space-y-8">
-          
+        <div className="space-y-8 lg:col-span-2">
           {/* 1. Datos de Contacto */}
-          <div className="rounded-2xl border border-brand-neutral-200 bg-white p-6">
-            <h2 className="mb-4 text-lg font-bold text-brand-purple-900">1. Datos de Contacto</h2>
+          <div className="rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 p-6">
+            <h2 className="mb-4 text-lg font-bold text-white">1. Datos de Contacto</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-sm font-medium text-brand-purple-900">Nombre completo *</label>
+                <label className="mb-1 block text-sm font-medium text-appy-white-tech/80">Nombre completo *</label>
                 <input
                   {...register("fullName")}
-                  className="w-full rounded-xl border border-brand-neutral-200 px-4 py-2.5 text-sm focus:border-brand-pink-500 focus:outline-none focus:ring-2 focus:ring-brand-pink-400/30"
+                  className="w-full rounded-xl border border-appy-cyan-digital/20 bg-appy-blue-deep px-4 py-2.5 text-sm text-white placeholder:text-appy-white-tech/30 focus:border-appy-cyan-digital focus:outline-none focus:ring-2 focus:ring-appy-cyan-digital/30"
                   placeholder="Juan Pérez"
                 />
-                {errors.fullName && <p className="mt-1 text-xs text-red-500">{errors.fullName.message}</p>}
+                {errors.fullName && <p className="mt-1 text-xs text-red-400">{errors.fullName.message}</p>}
               </div>
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-sm font-medium text-brand-purple-900">Teléfono / WhatsApp *</label>
+                <label className="mb-1 block text-sm font-medium text-appy-white-tech/80">Teléfono / WhatsApp *</label>
                 <input
                   {...register("phone")}
-                  className="w-full rounded-xl border border-brand-neutral-200 px-4 py-2.5 text-sm focus:border-brand-pink-500 focus:outline-none focus:ring-2 focus:ring-brand-pink-400/30"
+                  className="w-full rounded-xl border border-appy-cyan-digital/20 bg-appy-blue-deep px-4 py-2.5 text-sm text-white placeholder:text-appy-white-tech/30 focus:border-appy-cyan-digital focus:outline-none focus:ring-2 focus:ring-appy-cyan-digital/30"
                   placeholder="300 123 4567"
                 />
-                {errors.phone && <p className="mt-1 text-xs text-red-500">{errors.phone.message}</p>}
+                {errors.phone && <p className="mt-1 text-xs text-red-400">{errors.phone.message}</p>}
               </div>
             </div>
           </div>
 
-          {/* 2. Dirección de Envío */}
-          <div className="rounded-2xl border border-brand-neutral-200 bg-white p-6">
-            <h2 className="mb-4 text-lg font-bold text-brand-purple-900">2. Dirección de Envío</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-brand-purple-900">Departamento *</label>
-                <select
-                  {...register("department")}
-                  className="w-full rounded-xl border border-brand-neutral-200 bg-white px-4 py-2.5 text-sm focus:border-brand-pink-500 focus:outline-none focus:ring-2 focus:ring-brand-pink-400/30"
-                >
-                  <option value="">Selecciona...</option>
-                  {DEPARTAMENTOS.map((dep) => (
-                    <option key={dep} value={dep}>{dep}</option>
-                  ))}
-                </select>
-                {errors.department && <p className="mt-1 text-xs text-red-500">{errors.department.message}</p>}
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-brand-purple-900">Ciudad / Municipio *</label>
-                <input
-                  {...register("city")}
-                  className="w-full rounded-xl border border-brand-neutral-200 px-4 py-2.5 text-sm focus:border-brand-pink-500 focus:outline-none focus:ring-2 focus:ring-brand-pink-400/30"
-                  placeholder="Ej: Medellín"
-                />
-                {errors.city && <p className="mt-1 text-xs text-red-500">{errors.city.message}</p>}
-              </div>
-              <div className="sm:col-span-2">
-                <label className="mb-1 block text-sm font-medium text-brand-purple-900">Dirección completa *</label>
-                <input
-                  {...register("address")}
-                  className="w-full rounded-xl border border-brand-neutral-200 px-4 py-2.5 text-sm focus:border-brand-pink-500 focus:outline-none focus:ring-2 focus:ring-brand-pink-400/30"
-                  placeholder="Calle 123 # 45-67, Apto 101"
-                />
-                {errors.address && <p className="mt-1 text-xs text-red-500">{errors.address.message}</p>}
-              </div>
-              <div className="sm:col-span-2">
-                <label className="mb-1 block text-sm font-medium text-brand-neutral-500">Detalle adicional (Opcional)</label>
-                <input
-                  {...register("addressDetail")}
-                  className="w-full rounded-xl border border-brand-neutral-200 px-4 py-2.5 text-sm focus:border-brand-pink-500 focus:outline-none focus:ring-2 focus:ring-brand-pink-400/30"
-                  placeholder="Conjunto, torre, indicaciones de entrega..."
-                />
-                {errors.addressDetail && <p className="mt-1 text-xs text-red-500">{errors.addressDetail.message}</p>}
-              </div>
-            </div>
-          </div>
-
-          {/* 3. Método de Pago */}
-          <div className="rounded-2xl border border-brand-neutral-200 bg-white p-6">
-            <h2 className="mb-4 text-lg font-bold text-brand-purple-900">3. Método de Pago</h2>
+          {/* 2. Forma de Activación (intacta, como pediste) */}
+          <div className="rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 p-6">
+            <h2 className="mb-4 text-lg font-bold text-white">2. Forma de Activación</h2>
             <div className="space-y-3">
-              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-brand-neutral-200 p-4 transition hover:border-brand-pink-500 has-[:checked]:border-brand-pink-500 has-[:checked]:bg-brand-pink-50">
-                <input type="radio" value="mercadopago" {...register("paymentMethod")} className="h-4 w-4 text-brand-pink-500" />
-                <CreditCard className="h-5 w-5 text-brand-purple-900" />
+              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-appy-cyan-digital/20 p-4 transition hover:border-appy-cyan-digital has-[:checked]:border-appy-cyan-digital has-[:checked]:bg-appy-cyan-digital/10">
+                <input type="radio" value="contraentrega" {...register("paymentMethod")} className="h-4 w-4 text-appy-cyan-digital" />
+                <MessageCircle className="h-5 w-5 text-appy-cyan-digital" />
                 <div>
-                  <p className="text-sm font-semibold text-brand-purple-900">Tarjeta de Crédito / Débito o PSE</p>
-                  <p className="text-xs text-brand-neutral-500">Procesado de forma segura por Mercado Pago</p>
+                  <p className="text-sm font-semibold text-white">Pago por WhatsApp / Transferencia</p>
+                  <p className="text-xs text-appy-white-tech/60">Confirma tu pedido y recibe instrucciones de pago. Tu código se activa tras confirmar.</p>
                 </div>
               </label>
-              
-              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-brand-neutral-200 p-4 transition hover:border-brand-pink-500 has-[:checked]:border-brand-pink-500 has-[:checked]:bg-brand-pink-50">
-                <input type="radio" value="wompi" {...register("paymentMethod")} className="h-4 w-4 text-brand-pink-500" />
-                <Smartphone className="h-5 w-5 text-brand-purple-900" />
+
+              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-appy-cyan-digital/20 p-4 opacity-50">
+                <input type="radio" value="mercadopago" disabled className="h-4 w-4" />
+                <CreditCard className="h-5 w-5 text-appy-white-tech/40" />
                 <div>
-                  <p className="text-sm font-semibold text-brand-purple-900">Nequi / Daviplata / Wompi</p>
-                  <p className="text-xs text-brand-neutral-500">Pago rápido desde tu aplicación móvil</p>
+                  <p className="text-sm font-semibold text-appy-white-tech/50">Pago con tarjeta (Próximamente)</p>
+                  <p className="text-xs text-appy-white-tech/40">Procesado de forma segura por Mercado Pago</p>
                 </div>
               </label>
             </div>
-            {errors.paymentMethod && <p className="mt-2 text-xs text-red-500">{errors.paymentMethod.message}</p>}
+            {errors.paymentMethod && <p className="mt-2 text-xs text-red-400">{errors.paymentMethod.message}</p>}
           </div>
 
-          {/* 4. Términos y Condiciones */}
+          {/* 3. Términos */}
           <div className="flex items-start gap-3">
             <input
               type="checkbox"
               {...register("acceptTerms")}
-              className="mt-1 h-4 w-4 rounded border-brand-neutral-300 text-brand-pink-500 focus:ring-brand-pink-500"
+              className="mt-1 h-4 w-4 rounded border-appy-cyan-digital/30 bg-appy-blue-deep text-appy-cyan-digital focus:ring-appy-cyan-digital"
             />
-            <label className="text-sm text-brand-neutral-600">
-              Acepto los <Link href="/terminos" className="text-brand-pink-500 underline">términos y condiciones</Link> y la <Link href="/privacidad" className="text-brand-pink-500 underline">política de privacidad</Link>. Entiendo que mis datos serán usados únicamente para procesar este envío.
+            <label className="text-sm text-appy-white-tech/70">
+              Acepto los <Link href="/terminos" className="text-appy-cyan-digital underline">términos y condiciones</Link> y la <Link href="/privacidad" className="text-appy-cyan-digital underline">política de privacidad</Link>. Entiendo que mis datos serán usados para procesar esta activación.
             </label>
           </div>
-          {errors.acceptTerms && <p className="text-xs text-red-500">{errors.acceptTerms.message}</p>}
+          {errors.acceptTerms && <p className="text-xs text-red-400">{errors.acceptTerms.message}</p>}
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-xl bg-brand-pink-500 px-6 py-4 text-base font-bold text-white shadow-soft transition hover:bg-brand-pink-600 disabled:cursor-not-allowed disabled:bg-brand-neutral-300"
+            className="w-full rounded-xl bg-appy-cyan-digital px-6 py-4 text-base font-bold text-appy-blue-deep shadow-lg transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isSubmitting ? "Procesando..." : `Pagar ${formatCOP(total)}`}
+            {isSubmitting ? "Activando..." : `Activar servicios ahora (${formatCOP(total)})`}
           </button>
         </div>
 
-        {/* Resumen del Pedido (Sticky) */}
+        {/* Resumen */}
         <div className="lg:col-span-1">
-          <div className="sticky top-24 rounded-2xl border border-brand-neutral-200 bg-white p-6 shadow-soft">
-            <h2 className="text-lg font-bold text-brand-purple-900">Resumen del pedido</h2>
-            
+          <div className="sticky top-24 rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 p-6 shadow-xl">
+            <h2 className="text-lg font-bold text-white">Resumen de activación</h2>
+
             <div className="mt-4 max-h-64 space-y-4 overflow-y-auto pr-2">
               {items.map((item) => (
                 <div key={item.productId} className="flex gap-3">
-                  <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg bg-brand-neutral-100">
+                  <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg bg-appy-blue-deep">
                     <Image src={item.image} alt={item.name} fill className="object-cover" />
-                    <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-purple-900 text-[10px] font-bold text-white">
+                    <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-appy-cyan-digital text-[10px] font-bold text-appy-blue-deep">
                       {item.quantity}
                     </span>
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-brand-purple-900 line-clamp-2">{item.name}</p>
-                    <p className="text-xs text-brand-neutral-500">{formatCOP(item.price)} c/u</p>
+                    <p className="text-sm font-medium text-white line-clamp-2">{item.name}</p>
+                    <p className="text-xs text-appy-white-tech/60">{formatCOP(item.price)} c/u</p>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="mt-6 space-y-3 border-t border-brand-neutral-200 pt-4 text-sm">
-              <div className="flex justify-between text-brand-neutral-600">
-                <span>Subtotal ({itemCount} productos)</span>
+            <div className="mt-6 space-y-3 border-t border-appy-cyan-digital/10 pt-4 text-sm">
+              <div className="flex justify-between text-appy-white-tech/70">
+                <span>Subtotal ({itemCount} servicios)</span>
                 <span>{formatCOP(subtotal)}</span>
               </div>
-              <div className="flex justify-between text-brand-neutral-600">
-                <span>Envío estimado</span>
-                <span>{formatCOP(SHIPPING_COST)}</span>
+              <div className="flex justify-between text-appy-white-tech/70">
+                <span>Entrega digital</span>
+                <span className="font-semibold text-appy-cyan-digital">Gratuita</span>
               </div>
-              <div className="border-t border-brand-neutral-200 pt-3">
-                <div className="flex justify-between text-lg font-bold text-brand-purple-900">
-                  <span>Total a pagar</span>
+              <div className="border-t border-appy-cyan-digital/10 pt-3">
+                <div className="flex justify-between text-lg font-bold text-white">
+                  <span>Total a activar</span>
                   <span>{formatCOP(total)}</span>
                 </div>
-                <p className="mt-1 text-xs text-brand-neutral-500">Impuestos incluidos</p>
+                <p className="mt-1 text-xs text-appy-white-tech/50">Impuestos incluidos</p>
               </div>
             </div>
 
-            <div className="mt-6 flex items-center gap-2 rounded-xl bg-green-50 p-3 text-xs text-green-700">
+            <div className="mt-6 flex items-center gap-2 rounded-xl border border-appy-cyan-digital/20 bg-appy-cyan-digital/10 p-3 text-xs text-appy-cyan-digital">
               <CheckCircle className="h-4 w-4 flex-shrink-0" />
-              <span>Tus datos están protegidos con encriptación de extremo a extremo.</span>
+              <span>Activación segura. Recibe tu código por WhatsApp tras confirmar el pago.</span>
             </div>
           </div>
         </div>

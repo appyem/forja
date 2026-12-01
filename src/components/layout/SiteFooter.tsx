@@ -1,57 +1,105 @@
 import Link from "next/link";
-import Image from "next/image";
+import { MessageCircle, Music2, Mail, Heart } from "lucide-react";
 
 export function SiteFooter() {
+  const currentYear = new Date().getFullYear();
+
   return (
-    <footer className="mt-16 border-t border-brand-neutral-200 bg-brand-purple-950 text-brand-neutral-200">
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4 lg:px-8">
-        <div>
-          <Image
-            src="/logo_final.jpeg"
-            alt="FORJA Logo"
-            width={120}
-            height={48}
-            className="h-12 w-auto object-contain"
-          />
-          <p className="mt-3 text-sm text-brand-neutral-300">
-            Forjando mujeres más fuertes cada día. Equipamiento deportivo de calidad en Colombia.
+    <footer className="border-t border-appy-cyan-digital/10 bg-appy-blue-deep text-appy-white-tech">
+      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid gap-8 md:grid-cols-4">
+          
+          {/* Marca */}
+          <div className="md:col-span-2">
+            <h3 className="text-2xl font-extrabold tracking-tight text-white">
+              APPY<span className="text-appy-cyan-digital">GO</span>
+            </h3>
+            <p className="mt-2 text-sm font-medium text-appy-cyan-digital">
+              Todo lo digital. A un clic.
+            </p>
+            <p className="mt-3 text-sm text-appy-white-tech/70">
+              Encuentra tus plataformas favoritas de streaming, IA, juegos, educación y herramientas digitales en un solo lugar.
+            </p>
+            <p className="mt-4 text-xs text-appy-white-tech/50">
+              Una marca de <span className="font-semibold text-appy-cyan-digital">AppyEmpresa S.A.S.</span>
+            </p>
+          </div>
+
+          {/* Enlaces rápidos */}
+          <div>
+            <h4 className="text-sm font-semibold uppercase tracking-wider text-appy-cyan-digital">
+              Categorías
+            </h4>
+            <ul className="mt-4 space-y-2 text-sm text-appy-white-tech/70">
+              <li><Link href="/catalogo?cat=streaming" className="transition hover:text-appy-cyan-digital">🎬 APPYGO PLAY</Link></li>
+              <li><Link href="/catalogo?cat=musica" className="transition hover:text-appy-cyan-digital">🎵 APPYGO MUSIC</Link></li>
+              <li><Link href="/catalogo?cat=gaming" className="transition hover:text-appy-cyan-digital">🎮 APPYGO GAMING</Link></li>
+              <li><Link href="/catalogo?cat=ia" className="transition hover:text-appy-cyan-digital">🤖 APPYGO AI</Link></li>
+              <li><Link href="/catalogo" className="transition hover:text-appy-cyan-digital">Ver todo →</Link></li>
+            </ul>
+          </div>
+
+          {/* Contacto */}
+          <div>
+            <h4 className="text-sm font-semibold uppercase tracking-wider text-appy-cyan-digital">
+              Contáctanos
+            </h4>
+            <ul className="mt-4 space-y-3 text-sm text-appy-white-tech/70">
+              <li>
+                <a 
+                  href="https://wa.me/573024645298?text=¡Hola%20APPYGO!%20👋%20Quiero%20saber%20más%20sobre%20sus%20servicios%20digitales.%20¿Podrían%20ayudarme?%20🚀"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 transition hover:text-appy-cyan-digital"
+                >
+                  <MessageCircle className="h-4 w-4 text-appy-cyan-digital" />
+                  +57 302 464 5298
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="https://instagram.com/forja.col"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 transition hover:text-appy-cyan-digital"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-appy-cyan-digital">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                  </svg>
+                  @forja.col
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="https://tiktok.com/@forja.col"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 transition hover:text-appy-cyan-digital"
+                >
+                  <Music2 className="h-4 w-4 text-appy-cyan-digital" />
+                  @forja.col
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="mailto:hola@forja.com"
+                  className="flex items-center gap-2 transition hover:text-appy-cyan-digital"
+                >
+                  <Mail className="h-4 w-4 text-appy-cyan-digital" />
+                  hola@forja.com
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-10 border-t border-appy-cyan-digital/10 pt-6 text-center text-xs text-appy-white-tech/50">
+          <p>
+            © {currentYear} APPYGO. Todos los derechos reservados. Hecho con{" "}
+            <Heart className="inline h-3 w-3 text-appy-cyan-digital" /> en Colombia.
           </p>
-        </div>
-
-        <div>
-          <h3 className="text-sm font-semibold text-white">Tienda</h3>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link href="/catalogo" className="hover:text-brand-pink-400 transition">Catálogo</Link></li>
-            <li><Link href="/catalogo?cat=balones" className="hover:text-brand-pink-400 transition">Balones</Link></li>
-            <li><Link href="/catalogo?cat=pesas" className="hover:text-brand-pink-400 transition">Pesas</Link></li>
-            <li><Link href="/personalizar" className="hover:text-brand-pink-400 transition">Personalizar</Link></li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="text-sm font-semibold text-white">Ayuda</h3>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link href="/envios" className="hover:text-brand-pink-400 transition">Envíos</Link></li>
-            <li><Link href="/devoluciones" className="hover:text-brand-pink-400 transition">Devoluciones</Link></li>
-            <li><Link href="/preguntas" className="hover:text-brand-pink-400 transition">Preguntas frecuentes</Link></li>
-            <li><Link href="/contacto" className="hover:text-brand-pink-400 transition">Contacto</Link></li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="text-sm font-semibold text-white">Legal</h3>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link href="/terminos" className="hover:text-brand-pink-400 transition">Términos</Link></li>
-            <li><Link href="/privacidad" className="hover:text-brand-pink-400 transition">Privacidad</Link></li>
-            <li><Link href="/cookies" className="hover:text-brand-pink-400 transition">Cookies</Link></li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-brand-neutral-400 sm:flex-row sm:px-6 lg:px-8">
-          <p>© 2026 FORJA. Todos los derechos reservados.</p>
-          <p>Hecho en Colombia 🇨🇴</p>
         </div>
       </div>
     </footer>

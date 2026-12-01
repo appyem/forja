@@ -1,9 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Clock } from "lucide-react"; // ✅ Clock agregado correctamente
+import { Zap } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { formatCOP, getFinalPrice, getDiscountPercentage } from "@/lib/utils/format";
-import { AddToCartButton } from "@/components/cart/AddToCartButton"; // ✅ Usamos el botón inteligente
+import { AddToCartButton } from "@/components/cart/AddToCartButton";
 
 interface ProductCardProps {
   product: Product;
@@ -12,15 +12,14 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const finalPrice = getFinalPrice(product.price, product.promotionalPrice);
   const discount = getDiscountPercentage(product.price, product.promotionalPrice);
-  const mainImage = product.images[0] || "/logo_final.jpeg";
-  const isPreOrder = product.stock <= 0;
+  const mainImage = product.images[0] || "/appygo-logo.png";
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-brand-neutral-200 bg-white transition hover:-translate-y-1 hover:shadow-soft">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 transition hover:-translate-y-1 hover:border-appy-cyan-digital/40 hover:shadow-xl hover:shadow-appy-blue-electric/20">
       {/* Imagen */}
       <Link
         href={`/producto/${product.slug}`}
-        className="relative block aspect-square overflow-hidden bg-brand-neutral-100"
+        className="relative block aspect-square overflow-hidden bg-appy-blue-deep"
         aria-label={`Ver detalles de ${product.name}`}
       >
         <Image
@@ -33,48 +32,46 @@ export function ProductCard({ product }: ProductCardProps) {
 
         {/* Badge de descuento */}
         {discount && (
-          <span className="absolute left-3 top-3 rounded-full bg-brand-pink-500 px-2.5 py-1 text-xs font-bold text-white shadow-md">
+          <span className="absolute left-3 top-3 rounded-full bg-appy-cyan-digital px-2.5 py-1 text-xs font-bold text-appy-blue-deep shadow-md">
             -{discount}%
           </span>
         )}
 
-        {/* Badge de bajo pedido */}
-        {isPreOrder && (
-          <span className="absolute right-3 top-3 rounded-full bg-brand-neutral-800/90 px-2.5 py-1 text-xs font-semibold text-white shadow-md flex items-center gap-1">
-            <Clock className="h-3 w-3" />
-            Bajo pedido (5-7 días)
-          </span>
-        )}
+        {/* Badge de entrega inmediata */}
+        <span className="absolute right-3 top-3 rounded-full bg-appy-blue-electric/90 px-2.5 py-1 text-xs font-semibold text-white shadow-md flex items-center gap-1">
+          <Zap className="h-3 w-3" />
+          Entrega inmediata
+        </span>
       </Link>
 
       {/* Contenido */}
       <div className="flex flex-1 flex-col p-4">
         <Link href={`/producto/${product.slug}`} className="group/title">
-          <h3 className="line-clamp-2 text-sm font-semibold text-brand-purple-900 transition group-hover/title:text-brand-pink-500">
+          <h3 className="line-clamp-2 text-sm font-semibold text-white transition group-hover/title:text-appy-cyan-digital">
             {product.name}
           </h3>
         </Link>
 
         {/* Precios */}
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-lg font-bold text-brand-purple-900">
+          <span className="text-lg font-bold text-appy-cyan-digital">
             {formatCOP(finalPrice)}
           </span>
           {discount && (
-            <span className="text-sm text-brand-neutral-400 line-through">
+            <span className="text-sm text-appy-white-tech/40 line-through">
               {formatCOP(product.price)}
             </span>
           )}
         </div>
 
         {/* Stock disponible */}
-        {!isPreOrder && product.stock <= 5 && (
-          <p className="mt-1 text-xs font-medium text-brand-pink-600">
+        {product.stock > 0 && product.stock <= 5 && (
+          <p className="mt-1 text-xs font-medium text-appy-cyan-digital/80">
             ¡Solo {product.stock} disponibles!
           </p>
         )}
 
-        {/* ✅ Botón unificado que maneja "Agregar" o "Bajo pedido" automáticamente */}
+        {/* Botón unificado */}
         <AddToCartButton product={product} />
       </div>
     </article>

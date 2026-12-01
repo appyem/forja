@@ -1,11 +1,11 @@
 {
-  "name": "FORJA - Más fuertes cada día",
-  "short_name": "FORJA",
-  "description": "Equipamiento deportivo diseñado para mujeres que se forjan y se hacen más fuertes cada día.",
+  "name": "APPYGO - Todo lo digital. A un clic.",
+  "short_name": "APPYGO",
+  "description": "Encuentra tus plataformas favoritas de streaming, IA, juegos, educación y herramientas digitales en un solo lugar. Una marca de AppyEmpresa S.A.S.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#FF3D9A",
+  "background_color": "#101C35",
+  "theme_color": "#1167E8",
   "orientation": "portrait",
   "icons": [
     {

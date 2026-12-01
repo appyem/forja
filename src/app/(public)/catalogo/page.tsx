@@ -6,7 +6,7 @@ import { Search } from "lucide-react";
 export const metadata: Metadata = {
   title: "Catálogo",
   description:
-    "Explora todos los productos FORJA: balones personalizados, pesas y mancuernas ergonómicas.",
+    "Explora todos los productos APPYGO: balones personalizados, pesas y mancuernas ergonómicas.",
 };
 
 interface CatalogPageProps {

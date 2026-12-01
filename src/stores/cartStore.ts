@@ -80,7 +80,7 @@ export const useCartStore = create<CartState>()(
       },
     }),
     {
-      name: "FORJA-cart-storage",
+      name: "APPYGO-cart-storage",
       storage: createJSONStorage(() => localStorage),
     }
   )

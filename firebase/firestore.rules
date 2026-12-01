@@ -41,10 +41,10 @@ service cloud.firestore {
     // 3. USUARIOS (Solo el dueño puede leer su perfil, admin puede gestionar)
     // ==========================================
     match /users/{userId} {
-            allow create: if isOwner(userId)
+    allow create: if isOwner(userId)
         && request.resource.data.role == "client"
         && request.resource.data.keys().hasOnly(["id", "email", "displayName", "role", "phone", "createdAt"]);
-      allow update, delete: if isAdmin();
+    allow update, delete: if isAdmin();
 
     // ==========================================
     // 4. CONFIGURACIÓN DE LA TIENDA (Lectura pública, escritura solo admin)

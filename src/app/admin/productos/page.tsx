@@ -133,7 +133,7 @@ export default function AdminProductsPage() {
                       <div className="flex items-center gap-3">
                         <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-brand-neutral-100">
                           <Image
-                            src={product.images[0] || "/logo-FORJA.png"}
+                            src={product.images[0] || "/logo-APPYGO.png"}
                             alt={product.name}
                             fill
                             className="object-cover"

@@ -1,262 +1,297 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Dumbbell,
-  CircleDot,
-  Truck,
-  ShieldCheck,
-  Paintbrush,
-  MessageCircle,
   ArrowRight,
+  Flame,
+  Play,
+  Sparkles,
+  Zap,
+  ShieldCheck,
   Clock,
+  CreditCard,
 } from "lucide-react";
 import { getActiveProducts } from "@/services/products";
 import { formatCOP, getFinalPrice, getDiscountPercentage } from "@/lib/utils/format";
-import { FloatingBows } from "@/components/decorations/FloatingBows";
-import { AnimatedLogo } from "@/components/decorations/AnimatedLogo";
+import { FloatingDigital } from "@/components/decorations/FloatingDigital";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
+import { SuccessBanner } from "@/components/ui/SuccessBanner";
 
-const categories = [
-  {
-    slug: "balones",
-    name: "Balones y accesorios",
-    description: "Diseña tu equipamiento con estilo, nombre y colores únicos.",
-    icon: CircleDot,
-    href: "/catalogo?cat=balones",
-  },
-  {
-    slug: "pesas",
-    name: "Pesas y mancuernas",
-    description: "Ergonómicas, resistentes y listas para forjar tu fuerza.",
-    icon: Dumbbell,
-    href: "/catalogo?cat=pesas",
-  },
+const appyCategories = [
+  { slug: "streaming", name: "APPYGO PLAY", emoji: "🎬", description: "Streaming y entretenimiento" },
+  { slug: "deportes", name: "APPYGO SPORTS", emoji: "⚽", description: "Deportes en vivo" },
+  { slug: "musica", name: "APPYGO MUSIC", emoji: "🎵", description: "Música sin límites" },
+  { slug: "productividad", name: "APPYGO TOOLS", emoji: "🛠️", description: "Herramientas digitales" },
+  { slug: "ia", name: "APPYGO AI", emoji: "🤖", description: "Inteligencia artificial" },
+  { slug: "educacion", name: "APPYGO LEARN", emoji: "📚", description: "Educación online" },
+  { slug: "gaming", name: "APPYGO GAMING", emoji: "🎮", description: "Videojuegos" },
+  { slug: "especiales", name: "APPYGO BOX", emoji: "🎁", description: "Productos especiales" },
 ];
 
-const benefits = [
-  {
-    icon: Truck,
-    title: "Envíos a toda Colombia",
-    text: "Despachamos desde Bogotá con aliados logísticos verificados.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Pago seguro",
-    text: "Tus datos protegidos. Transacciones 100% verificadas.",
-  },
-  {
-    icon: Paintbrush,
-    title: "Personalización real",
-    text: "Agrega tu nombre, número y colores favoritos a tu equipo.",
-  },
-  {
-    icon: MessageCircle,
-    title: "Atención por WhatsApp",
-    text: "Resolvemos tus dudas y cotizaciones al instante.",
-  },
+const digitalBenefits = [
+  { icon: Zap, title: "Entrega inmediata", text: "Recibe tu código de activación al instante, en segundos." },
+  { icon: ShieldCheck, title: "Pago 100% seguro", text: "Transacciones verificadas y protegidas de extremo a extremo." },
+  { icon: Clock, title: "Soporte 24/7", text: "Atención por WhatsApp cuando lo necesites, todos los días." },
+  { icon: CreditCard, title: "Múltiples medios de pago", text: "Paga contraentrega, transferencia o tarjeta como prefieras." },
 ];
 
 export default async function HomePage() {
   const allProducts = await getActiveProducts();
 
-  // 1. Agrupar productos por categoría
-  const groupedProducts = allProducts.reduce((acc, product) => {
+  // 1. Productos "calientes / en promoción": los que tienen precio promocional o descuento
+  const hotProducts = allProducts
+    .filter((p) => {
+      const disc = getDiscountPercentage(p.price, p.promotionalPrice);
+      return (p.promotionalPrice && p.promotionalPrice > 0) || (disc && disc > 0);
+    })
+    .sort((a, b) => {
+      const discA = getDiscountPercentage(a.price, a.promotionalPrice) || 0;
+      const discB = getDiscountPercentage(b.price, b.promotionalPrice) || 0;
+      return discB - discA;
+    });
+
+  // 2. Agrupar el resto por categoría para los carruseles
+  const groupedByCategory = allProducts.reduce((acc, product) => {
     const cat = product.categoryId || "otros";
     if (!acc[cat]) acc[cat] = [];
     acc[cat].push(product);
     return acc;
   }, {} as Record<string, typeof allProducts>);
 
-  // 2. Ordenar por precio (menor a mayor) y tomar los 5 más económicos de cada línea
-  const featuredByCategory: Record<string, typeof allProducts> = {};
-  for (const [category, products] of Object.entries(groupedProducts)) {
-    featuredByCategory[category] = products
-      .sort((a, b) => {
-        const priceA = getFinalPrice(a.price, a.promotionalPrice);
-        const priceB = getFinalPrice(b.price, b.promotionalPrice);
-        return priceA - priceB;
-      })
-      .slice(0, 5); // Máximo 5 por categoría
-  }
-
   return (
     <>
-      {/* HERO */}
-      <section className="relative overflow-hidden bg-brand-purple-950 text-white">
-        <FloatingBows count={6} className="opacity-20" />
+      <SuccessBanner />
+
+      {/* HERO tipo streaming */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-appy-blue-deep via-appy-blue-deep to-appy-blue-electric/30 text-white">
+        <FloatingDigital count={7} className="opacity-60" />
         <div
           aria-hidden
-          className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(255,61,154,0.3),_transparent_60%)]"
+          className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(22,184,240,0.25),_transparent_60%)]"
         />
         <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24 lg:px-8">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-brand-pink-300">
-              <CircleDot className="h-3.5 w-3.5" />
-              NUEVA COLECCIÓN FEMENINA
+            <span className="inline-flex items-center gap-2 rounded-full border border-appy-cyan-digital/30 bg-appy-cyan-digital/10 px-3 py-1 text-xs font-semibold text-appy-cyan-digital">
+              <Sparkles className="h-3.5 w-3.5" />
+              TODO LO DIGITAL. A UN CLIC.
             </span>
             <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              Forja tu mejor versión.
+              Tu próximo clic
               <br />
-              <span className="text-brand-pink-500">Más fuertes cada día.</span>
+              tiene nombre:
+              <span className="text-appy-cyan-digital"> APPYGO</span>
             </h1>
-            <p className="mt-4 max-w-lg text-base text-brand-neutral-200 sm:text-lg">
-              Equipamiento deportivo diseñado para mujeres que se forjan y se hacen más fuertes cada día. Calidad, estilo y rendimiento con envío a toda Colombia.
+            <p className="mt-4 max-w-lg text-base text-appy-white-tech/80 sm:text-lg">
+              Streaming, música, deportes, IA, educación, gaming y herramientas digitales.
+              Activa tu mundo digital en un solo lugar, con entrega inmediata y pago seguro.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/catalogo" className="btn-primary">
-                Ver catálogo
+                Explorar catálogo
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link href="/personalizar" className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-transparent px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">
-                Personalizar ahora
-              </Link>
+              <a
+                href="#calientes"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-appy-cyan-digital/40 bg-transparent px-5 py-3 text-sm font-semibold text-white transition hover:bg-appy-cyan-digital/10"
+              >
+                <Flame className="h-4 w-4 text-appy-cyan-digital" />
+                Ver calientes
+              </a>
             </div>
           </div>
 
+          {/* Mockup de pantalla de streaming con logo APPYGO */}
           <div className="relative z-10 flex items-center justify-center">
-            <AnimatedLogo />
+            <div className="relative w-full max-w-sm rounded-2xl border border-appy-cyan-digital/20 bg-appy-blue-deep/80 p-4 shadow-2xl shadow-appy-blue-electric/30 backdrop-blur">
+              <div className="flex items-center gap-2 border-b border-appy-cyan-digital/10 pb-3">
+                <span className="h-3 w-3 rounded-full bg-appy-cyan-digital" />
+                <span className="h-3 w-3 rounded-full bg-appy-blue-electric" />
+                <span className="h-3 w-3 rounded-full bg-appy-white-tech/40" />
+                <span className="ml-2 text-xs font-semibold text-appy-white-tech/60">appygo.com.co</span>
+              </div>
+              <div className="relative mt-3 flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-appy-blue-electric/40 to-appy-cyan-digital/20">
+                <Image
+                  src="/appygo-logo.png"
+                  alt="APPYGO"
+                  width={160}
+                  height={160}
+                  className="h-28 w-28 object-contain drop-shadow-[0_0_25px_rgba(22,184,240,0.5)]"
+                />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 backdrop-blur-sm ring-1 ring-white/30 transition hover:scale-110">
+                    <Play className="h-6 w-6 fill-white text-white" />
+                  </div>
+                </div>
+              </div>
+              <div className="mt-3 grid grid-cols-4 gap-2">
+                {appyCategories.slice(0, 4).map((c) => (
+                  <div
+                    key={c.slug}
+                    className="flex aspect-square items-center justify-center rounded-lg bg-appy-cyan-digital/10 text-xl"
+                    title={c.name}
+                  >
+                    {c.emoji}
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* CATEGORÍAS */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between">
+      {/* SLIDER: PRODUCTOS CALIENTES / EN PROMOCIÓN (estilo Netflix) */}
+      <section id="calientes" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mb-6 flex items-end justify-between">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-brand-purple-900 sm:text-3xl">
-              Equipamiento para tu entrenamiento
+            <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              <Flame className="h-7 w-7 text-appy-cyan-digital" />
+              Calientes y en promoción
             </h2>
-            <p className="mt-1 text-sm text-brand-neutral-500">
-              Todo lo que necesitas para rendir al máximo.
+            <p className="mt-1 text-sm text-appy-white-tech/60">
+              Las mejores ofertas digitales, listas para activar ahora.
             </p>
           </div>
           <Link
             href="/catalogo"
-            className="hidden text-sm font-semibold text-brand-pink-500 hover:text-brand-pink-600 sm:inline-flex"
+            className="hidden text-sm font-semibold text-appy-cyan-digital hover:text-white sm:inline-flex"
           >
             Ver todo →
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-6 sm:grid-cols-2">
-          {categories.map((cat) => {
-            const Icon = cat.icon;
-            return (
-              <Link
-                key={cat.slug}
-                href={cat.href}
-                className="group relative overflow-hidden rounded-2xl border border-brand-neutral-200 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-soft"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-purple-900 text-white">
-                    <Icon className="h-6 w-6" aria-hidden="true" />
-                  </div>
-                  <ArrowRight className="h-5 w-5 text-brand-neutral-400 transition group-hover:translate-x-1 group-hover:text-brand-pink-500" />
-                </div>
-                <h3 className="mt-6 text-lg font-bold text-brand-purple-900">
-                  {cat.name}
-                </h3>
-                <p className="mt-1 text-sm text-brand-neutral-500">
-                  {cat.description}
-                </p>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* PRODUCTOS DESTACADOS (5 más económicos por línea) */}
-      <section className="bg-brand-neutral-50 py-16">
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold tracking-tight text-brand-purple-900 sm:text-3xl">
-              Las mejores ofertas por categoría
-            </h2>
-            <p className="mt-1 text-sm text-brand-neutral-500">
-              Encuentra los 5 artículos más económicos de cada línea.
+        {hotProducts.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-appy-cyan-digital/20 bg-appy-blue-deep/40 p-10 text-center">
+            <p className="text-sm text-appy-white-tech/60">
+              Aún no hay productos en promoción. ¡Vuelve pronto! 🔥
             </p>
           </div>
+        ) : (
+          <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {hotProducts.map((product) => {
+              const finalPrice = getFinalPrice(product.price, product.promotionalPrice);
+              const discount = getDiscountPercentage(product.price, product.promotionalPrice);
+              const mainImage = product.images[0] || "/appygo-logo.png";
 
-          {Object.entries(featuredByCategory).map(([categoryId, products]) => {
+              return (
+                <article
+                  key={product.id}
+                  className="group relative flex w-[200px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 transition hover:-translate-y-1 hover:border-appy-cyan-digital/40 hover:shadow-xl hover:shadow-appy-blue-electric/20 sm:w-[240px]"
+                >
+                  <Link
+                    href={`/producto/${product.slug}`}
+                    className="relative block aspect-[3/4] overflow-hidden bg-appy-blue-deep"
+                  >
+                    <Image
+                      src={mainImage}
+                      alt={product.name}
+                      fill
+                      sizes="240px"
+                      className="object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    {discount && (
+                      <span className="absolute left-3 top-3 rounded-full bg-appy-cyan-digital px-2.5 py-1 text-xs font-bold text-appy-blue-deep shadow-md">
+                        -{discount}%
+                      </span>
+                    )}
+                    <span className="absolute right-3 top-3 rounded-full bg-appy-blue-electric/80 px-2 py-1 text-[10px] font-bold text-white">
+                      🔥 CALIENTE
+                    </span>
+                  </Link>
+
+                  <div className="flex flex-1 flex-col p-4">
+                    <Link href={`/producto/${product.slug}`}>
+                      <h3 className="line-clamp-2 text-sm font-semibold text-white transition group-hover:text-appy-cyan-digital">
+                        {product.name}
+                      </h3>
+                    </Link>
+
+                    <div className="mt-2 flex items-baseline gap-2">
+                      <span className="text-base font-bold text-appy-cyan-digital">
+                        {formatCOP(finalPrice)}
+                      </span>
+                      {discount && (
+                        <span className="text-xs text-appy-white-tech/40 line-through">
+                          {formatCOP(product.price)}
+                        </span>
+                      )}
+                    </div>
+
+                    <AddToCartButton product={product} />
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* CARRUSELES POR CATEGORÍA (estilo Netflix) */}
+      <section className="bg-appy-blue-deep/40 py-16">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          {appyCategories.map((cat) => {
+            const products = groupedByCategory[cat.slug] || [];
             if (products.length === 0) return null;
-            
-            const categoryTitle = categoryId === "balones" ? "Balones y Accesorios" : 
-                                  categoryId === "pesas" ? "Pesas y Mancuernas" : 
-                                  categoryId.charAt(0).toUpperCase() + categoryId.slice(1);
 
             return (
-              <div key={categoryId} className="mb-12 last:mb-0">
+              <div key={cat.slug} className="mb-12 last:mb-0">
                 <div className="mb-4 flex items-center justify-between">
-                  <h3 className="text-lg font-bold text-brand-pink-500">
-                    {categoryTitle}
+                  <h3 className="flex items-center gap-2 text-lg font-bold text-white">
+                    <span className="text-2xl">{cat.emoji}</span>
+                    {cat.name}
                   </h3>
                   <Link
-                    href={`/catalogo?cat=${categoryId}`}
-                    className="text-sm font-semibold text-brand-purple-900 hover:text-brand-pink-500 transition"
+                    href={`/catalogo?cat=${cat.slug}`}
+                    className="text-sm font-semibold text-appy-cyan-digital hover:text-white transition"
                   >
                     Ver todos →
                   </Link>
                 </div>
-                
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-6">
+
+                <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {products.map((product) => {
                     const finalPrice = getFinalPrice(product.price, product.promotionalPrice);
                     const discount = getDiscountPercentage(product.price, product.promotionalPrice);
-                    const mainImage = product.images[0] || "/logo_final.jpeg";
-                    const isOutOfStock = product.stock <= 0;
+                    const mainImage = product.images[0] || "/appygo-logo.png";
 
                     return (
                       <article
                         key={product.id}
-                        className="group relative flex flex-col overflow-hidden rounded-2xl border border-brand-neutral-200 bg-white transition hover:-translate-y-1 hover:shadow-soft"
+                        className="group relative flex w-[180px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 transition hover:-translate-y-1 hover:border-appy-cyan-digital/40 sm:w-[220px]"
                       >
                         <Link
                           href={`/producto/${product.slug}`}
-                          className="relative block aspect-square overflow-hidden bg-brand-neutral-100"
+                          className="relative block aspect-[3/4] overflow-hidden bg-appy-blue-deep"
                         >
                           <Image
                             src={mainImage}
                             alt={product.name}
                             fill
-                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                            sizes="220px"
                             className="object-cover transition duration-500 group-hover:scale-105"
                           />
                           {discount && (
-                            <span className="absolute left-3 top-3 rounded-full bg-brand-pink-500 px-2.5 py-1 text-xs font-bold text-white shadow-md">
+                            <span className="absolute left-3 top-3 rounded-full bg-appy-cyan-digital px-2.5 py-1 text-xs font-bold text-appy-blue-deep shadow-md">
                               -{discount}%
                             </span>
                           )}
-                          {product.stock <= 0 && (
-  <span className="absolute right-3 top-3 rounded-full bg-brand-neutral-800/90 px-2.5 py-1 text-xs font-semibold text-white shadow-md flex items-center gap-1">
-    <Clock className="h-3 w-3" />
-    Bajo pedido (5-7 días)
-  </span>
-)}
                         </Link>
 
                         <div className="flex flex-1 flex-col p-4">
                           <Link href={`/producto/${product.slug}`}>
-                            <h3 className="line-clamp-2 text-sm font-semibold text-brand-purple-900 transition group-hover:text-brand-pink-500">
+                            <h3 className="line-clamp-2 text-sm font-semibold text-white transition group-hover:text-appy-cyan-digital">
                               {product.name}
                             </h3>
                           </Link>
 
                           <div className="mt-2 flex items-baseline gap-2">
-                            <span className="text-base font-bold text-brand-purple-900 sm:text-lg">
+                            <span className="text-base font-bold text-appy-cyan-digital">
                               {formatCOP(finalPrice)}
                             </span>
                             {discount && (
-                              <span className="text-xs text-brand-neutral-400 line-through sm:text-sm">
+                              <span className="text-xs text-appy-white-tech/40 line-through">
                                 {formatCOP(product.price)}
                               </span>
                             )}
                           </div>
-
-                          {!isOutOfStock && product.stock <= 5 && (
-                            <p className="mt-1 text-xs font-medium text-brand-pink-600">
-                              ¡Solo {product.stock} disponibles!
-                            </p>
-                          )}
 
                           <AddToCartButton product={product} />
                         </div>
@@ -270,58 +305,66 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* BENEFICIOS */}
+      {/* BENEFICIOS DIGITALES */}
       <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-bold tracking-tight text-brand-purple-900 sm:text-3xl">
-          ¿Por qué FORJA?
+        <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          ¿Por qué APPYGO?
         </h2>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {benefits.map((b) => {
+          {digitalBenefits.map((b) => {
             const Icon = b.icon;
             return (
               <div
                 key={b.title}
-                className="rounded-2xl border border-brand-neutral-200 bg-white p-5"
+                className="rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 p-5 transition hover:border-appy-cyan-digital/40"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-pink-500/10 text-brand-pink-500">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-appy-cyan-digital/10 text-appy-cyan-digital">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <h3 className="mt-4 text-sm font-bold text-brand-purple-900">
-                  {b.title}
-                </h3>
-                <p className="mt-1 text-sm text-brand-neutral-500">{b.text}</p>
+                <h3 className="mt-4 text-sm font-bold text-white">{b.title}</h3>
+                <p className="mt-1 text-sm text-appy-white-tech/60">{b.text}</p>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* CTA PERSONALIZACIÓN */}
+      {/* CTA FINAL */}
       <section className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl bg-brand-purple-900 text-white">
-          <FloatingBows count={4} className="opacity-10" />
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-appy-blue-electric to-appy-cyan-digital text-white">
+          <FloatingDigital count={4} className="opacity-20" />
           <div className="relative z-10 grid items-center gap-8 p-8 md:grid-cols-2 md:p-12">
             <div>
-              <h2 className="text-2xl font-bold sm:text-3xl">
-                Entrena con tu propio estilo
-              </h2>
-              <p className="mt-2 text-brand-neutral-200">
-                Personaliza tu equipamiento con los colores y detalles que te representan. Ideal para ti, tu equipo o tu academia.
+              <h2 className="text-2xl font-bold sm:text-3xl">Activa tu mundo digital</h2>
+              <p className="mt-2 text-white/90">
+                Más digital, más fácil, más APPYGO. Encuentra lo que necesitas en un solo clic.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/personalizar" className="btn-primary">
-                  Personalizar ahora
-                </Link>
                 <Link
-                  href="/contacto"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-transparent px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                  href="/catalogo"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-appy-blue-deep px-5 py-3 text-sm font-semibold text-white transition hover:bg-appy-blue-deep/80"
                 >
-                  Cotizar por volumen
+                  Ver catálogo
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
+                <a
+                  href="https://wa.me/573024645298"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 bg-transparent px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                >
+                  Cotizar por WhatsApp
+                </a>
               </div>
             </div>
             <div className="flex items-center justify-center">
-              <Paintbrush className="h-24 w-24 text-brand-pink-500" aria-hidden="true" />
+              <Image
+                src="/appygo-logo.png"
+                alt="APPYGO"
+                width={140}
+                height={140}
+                className="h-28 w-28 object-contain drop-shadow-[0_0_30px_rgba(255,255,255,0.4)]"
+              />
             </div>
           </div>
         </div>

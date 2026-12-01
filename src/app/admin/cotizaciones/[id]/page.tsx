@@ -91,8 +91,8 @@ export default function QuoteDetailPage() {
     }
   };
 
-  const whatsappMessage = quote
-    ? `Hola ${quote.fullName}, soy de FORJA. Respecto a tu cotización de ${quote.quantity} ${productLabels[quote.productType] ?? quote.productType}, queríamos comentarte lo siguiente:\n\n${adminNotes || "[Tu respuesta aquí]"}`
+    const whatsappMessage = quote
+    ? `¡Hola ${quote.fullName}! 👋 Soy del equipo APPYGO. \n\nRespecto a tu solicitud de ${quote.quantity} ${productLabels[quote.productType] ?? quote.productType}, queremos contarte lo siguiente:\n\n${adminNotes || "¡Estamos listos para ayudarte a APPYGOr tu mejor versión! 💪✨ ¿Tienes alguna duda adicional?"}`
     : "";
 
   const whatsappUrl = quote
@@ -136,7 +136,7 @@ export default function QuoteDetailPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-widest text-brand-pink-400">
-                  FORJA · Cotización
+                  APPYGO · Cotización
                 </p>
                 <h1 className="mt-1 text-xl font-bold sm:text-2xl">
                   Ticket #{quote.id.slice(-6).toUpperCase()}

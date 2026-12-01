@@ -201,7 +201,7 @@ export default function NewProductPage() {
                 </div>
                 <div>
                   <label className="mb-1 block text-sm font-medium text-brand-purple-900">SKU *</label>
-                  <input {...register("sku")} className="w-full rounded-xl border border-brand-neutral-200 px-4 py-2.5 text-sm focus:border-brand-pink-500 focus:outline-none focus:ring-2 focus:ring-brand-pink-400/30" placeholder="Ej: FORJA-MAN-001" />
+                  <input {...register("sku")} className="w-full rounded-xl border border-brand-neutral-200 px-4 py-2.5 text-sm focus:border-brand-pink-500 focus:outline-none focus:ring-2 focus:ring-brand-pink-400/30" placeholder="Ej: APPYGO-MAN-001" />
                   {errors.sku && <p className="mt-1 text-xs text-red-500">{errors.sku.message}</p>}
                 </div>
               </div>

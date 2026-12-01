@@ -10,7 +10,7 @@ export default function AdminDashboardPage() {
     <div>
       <h1 className="text-2xl font-bold text-brand-purple-900">Dashboard</h1>
       <p className="mt-2 text-brand-neutral-600">
-        Bienvenido al panel de administración de FORJA.
+        Bienvenido al panel de administración de APPYGO.
       </p>
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

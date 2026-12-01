@@ -27,7 +27,7 @@ export function AnimatedLogo() {
           {/* Logo */}
           <Image
             src="/logo_final.jpeg"
-            alt="FORJA Logo"
+            alt="APPYGO Logo"
             width={288}
             height={288}
             className="relative z-10 h-64 w-64 rounded-full object-cover"

@@ -1,47 +1,27 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Colores de marca FORJA - Rosa (inspirado en el logo) */
-  --color-brand-pink-50: #FFF0F7;
-  --color-brand-pink-100: #FFE0EF;
-  --color-brand-pink-200: #FFC1DF;
-  --color-brand-pink-300: #FF94C7;
-  --color-brand-pink-400: #FF69AD;
-  --color-brand-pink-500: #FF3D9A;
-  --color-brand-pink-600: #E81D7E;
-  --color-brand-pink-700: #C71065;
-  --color-brand-pink-800: #A10D52;
-  --color-brand-pink-900: #7A0A3F;
-  --color-brand-pink-950: #4A0626;
+  /* Colores de marca APPYGO */
+  --color-appy-blue-electric: #1167E8;
+  --color-appy-cyan-digital: #16B8F0;
+  --color-appy-blue-deep: #101C35;
+  --color-appy-white-tech: #F4F7FC;
 
-  /* Colores de marca FORJA - Morado (inspirado en el logo) */
-  --color-brand-purple-50: #F5F0FF;
-  --color-brand-purple-100: #EDE0FF;
-  --color-brand-purple-200: #DDB8FF;
-  --color-brand-purple-300: #C77DFF;
-  --color-brand-purple-400: #B25CFF;
-  --color-brand-purple-500: #A855F7;
-  --color-brand-purple-600: #9333EA;
-  --color-brand-purple-700: #7E22CE;
-  --color-brand-purple-800: #6B21A8;
-  --color-brand-purple-900: #581C87;
-  --color-brand-purple-950: #3B0764;
+  /* Colores neutrales adaptados para modo oscuro tipo streaming */
+  --color-brand-neutral-50: #1A243F;
+  --color-brand-neutral-100: #253150;
+  --color-brand-neutral-200: #324166;
+  --color-brand-neutral-300: #4A5985;
+  --color-brand-neutral-400: #6B7BA8;
+  --color-brand-neutral-500: #8F9FC1;
+  --color-brand-neutral-600: #B4C0DB;
+  --color-brand-neutral-700: #D6DEEC;
+  --color-brand-neutral-800: #E8ECF4;
+  --color-brand-neutral-900: #F4F7FC;
 
-  /* Colores neutrales (se mantienen, funcionan perfecto) */
-  --color-brand-neutral-50: #F7F8FA;
-  --color-brand-neutral-100: #ECEEF2;
-  --color-brand-neutral-200: #D9DCE3;
-  --color-brand-neutral-300: #B9BEC9;
-  --color-brand-neutral-400: #8A91A0;
-  --color-brand-neutral-500: #5C6474;
-  --color-brand-neutral-600: #3F4654;
-  --color-brand-neutral-700: #2A2F3A;
-  --color-brand-neutral-800: #1A1D25;
-  --color-brand-neutral-900: #0E1016;
-
-  /* Colores base */
-  --color-background: #ffffff;
-  --color-foreground: #1A1D25;
+  /* Colores base (Fondo oscuro, texto claro) */
+  --color-background: #101C35;
+  --color-foreground: #F4F7FC;
 
   /* Fuentes */
   --font-sans: var(--font-inter);
@@ -56,42 +36,67 @@ body {
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl
-           bg-brand-pink-500 px-5 py-3 text-sm font-semibold text-white
-           transition hover:bg-brand-pink-600
-           focus:outline-none focus:ring-2 focus:ring-brand-pink-400
-           focus:ring-offset-2 active:scale-[0.98];
+    @apply inline-flex items-center justify-center gap-2 rounded-lg
+           bg-appy-blue-electric px-6 py-3 text-sm font-bold text-white
+           transition hover:bg-appy-cyan-digital hover:text-appy-blue-deep
+           focus:outline-none focus:ring-2 focus:ring-appy-cyan-digital
+           focus:ring-offset-2 focus:ring-offset-appy-blue-deep active:scale-[0.98];
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl
-           border border-brand-purple-900/15 bg-white px-5 py-3 text-sm
-           font-semibold text-brand-purple-900 transition
-           hover:bg-brand-purple-50 focus:outline-none focus:ring-2
-           focus:ring-brand-purple-400 focus:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg
+           border border-appy-cyan-digital/30 bg-appy-blue-deep/50 px-6 py-3 text-sm
+           font-semibold text-appy-white-tech transition
+           hover:bg-appy-cyan-digital/10 focus:outline-none focus:ring-2
+           focus:ring-appy-cyan-digital focus:ring-offset-2 focus:ring-offset-appy-blue-deep;
   }
 }
-/* Animaciones personalizadas para FORJA */
-@keyframes float {
-  0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
-  50% { transform: translateY(-30px) rotate(10deg) scale(1.05); }
-}
-.animate-float { animation: float 8s ease-in-out infinite; }
 
-@keyframes float-logo {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
+/* Animaciones personalizadas para APPYGO */
+@keyframes fade-in-up {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
-.animate-float-logo { animation: float-logo 4s ease-in-out infinite; }
+.animate-fade-in-up { animation: fade-in-up 0.6s ease-out forwards; }
 
-@keyframes pulse-slow {
-  0%, 100% { opacity: 0.4; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(1.1); }
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 10px rgba(17, 103, 232, 0.3); }
+  50% { box-shadow: 0 0 25px rgba(22, 184, 240, 0.6); }
 }
-.animate-pulse-slow { animation: pulse-slow 3s ease-in-out infinite; }
+.animate-glow { animation: glow 3s ease-in-out infinite; }
 
-@keyframes shadow-pulse {
-  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.4; }
-  50% { transform: translateX(-50%) scale(0.8); opacity: 0.2; }
+/* Scrollbar moderno tipo Netflix */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
-.animate-shadow-pulse { animation: shadow-pulse 4s ease-in-out infinite; }
+::-webkit-scrollbar-track {
+  background: #101C35;
+}
+::-webkit-scrollbar-thumb {
+  background: #324166;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #1167E8;
+}
+
+/* Animación 3D para logos flotantes APPYGO */
+@keyframes float-3d {
+  0%, 100% {
+    transform: perspective(800px) translateY(0px) rotateX(0deg) rotateY(0deg);
+  }
+  25% {
+    transform: perspective(800px) translateY(-25px) rotateX(8deg) rotateY(15deg);
+  }
+  50% {
+    transform: perspective(800px) translateY(-40px) rotateX(0deg) rotateY(30deg);
+  }
+  75% {
+    transform: perspective(800px) translateY(-25px) rotateX(-8deg) rotateY(15deg);
+  }
+}
+.animate-float-3d {
+  animation: float-3d 10s ease-in-out infinite;
+  will-change: transform;
+}
