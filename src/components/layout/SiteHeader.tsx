@@ -61,6 +61,8 @@ export function SiteHeader() {
           <Link href="/" className="flex items-center gap-1 transition hover:text-appy-cyan-digital">
             <Home className="h-4 w-4" /> Inicio
           </Link>
+          
+          {/* ✅ FIX PC: onMouseEnter/onMouseLeave SOLO en el contenedor padre */}
           <div
             className="relative"
             onMouseEnter={() => setIsCategoriesOpen(true)}
@@ -90,6 +92,7 @@ export function SiteHeader() {
               </div>
             )}
           </div>
+
           <Link href="/catalogo" className="transition hover:text-appy-cyan-digital">Catálogo</Link>
         </nav>
 
