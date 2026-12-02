@@ -1,4 +1,3 @@
-
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import type { Product } from "@/lib/types";
@@ -23,9 +22,21 @@ export async function getActiveProducts(): Promise<Product[]> {
 
     return snapshot.docs.map((doc) => {
       const data = doc.data();
+      
+      // ✅ FIX DE SEGURIDAD: Forzar conversión explícita a número nativo JS
+      // Esto evita que tipos como int64 o Long de Firestore rompan el filtro de promociones
+      const price = Number(data.price) || 0;
+      const promotionalPrice = data.promotionalPrice !== undefined && data.promotionalPrice !== null 
+        ? Number(data.promotionalPrice) 
+        : undefined;
+
       return {
         id: doc.id,
         ...data,
+        price,
+        promotionalPrice,
+        stock: Number(data.stock) || 0,
+        planDuration: data.planDuration ? Number(data.planDuration) : undefined,
         createdAt: data.createdAt?.toDate?.() ?? new Date(),
         updatedAt: data.updatedAt?.toDate?.() ?? new Date(),
       } as Product;
@@ -54,9 +65,20 @@ export async function getProductsByCategory(categoryId: string): Promise<Product
 
     return snapshot.docs.map((doc) => {
       const data = doc.data();
+      
+      // ✅ FIX DE SEGURIDAD: Forzar conversión explícita a número nativo JS
+      const price = Number(data.price) || 0;
+      const promotionalPrice = data.promotionalPrice !== undefined && data.promotionalPrice !== null 
+        ? Number(data.promotionalPrice) 
+        : undefined;
+
       return {
         id: doc.id,
         ...data,
+        price,
+        promotionalPrice,
+        stock: Number(data.stock) || 0,
+        planDuration: data.planDuration ? Number(data.planDuration) : undefined,
         createdAt: data.createdAt?.toDate?.() ?? new Date(),
         updatedAt: data.updatedAt?.toDate?.() ?? new Date(),
       } as Product;
@@ -85,9 +107,20 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 
     const doc = snapshot.docs[0];
     const data = doc.data();
+    
+    // ✅ FIX DE SEGURIDAD: Forzar conversión explícita a número nativo JS
+    const price = Number(data.price) || 0;
+    const promotionalPrice = data.promotionalPrice !== undefined && data.promotionalPrice !== null 
+      ? Number(data.promotionalPrice) 
+      : undefined;
+
     return {
       id: doc.id,
       ...data,
+      price,
+      promotionalPrice,
+      stock: Number(data.stock) || 0,
+      planDuration: data.planDuration ? Number(data.planDuration) : undefined,
       createdAt: data.createdAt?.toDate?.() ?? new Date(),
       updatedAt: data.updatedAt?.toDate?.() ?? new Date(),
     } as Product;
