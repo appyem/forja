@@ -40,12 +40,34 @@ export async function createProduct(
   try {
     const slug = await generateUniqueSlug(productData.name);
 
-    const docRef = await addDoc(collection(db, "products"), {
-      ...productData,
+    // ✅ FIX: Construir el objeto manualmente para omitir campos undefined
+    const dataToSave: any = {
+      name: productData.name,
+      description: productData.description,
+      categoryId: productData.categoryId,
+      price: productData.price,
+      stock: productData.stock,
+      sku: productData.sku,
+      images: productData.images,
+      planDuration: productData.planDuration,
+      isActive: productData.isActive,
+      allowsCustomization: productData.allowsCustomization,
       slug,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-    });
+    };
+
+    // Solo agregar promotionalPrice si existe y es mayor a 0
+    if (productData.promotionalPrice !== undefined && productData.promotionalPrice > 0) {
+      dataToSave.promotionalPrice = productData.promotionalPrice;
+    }
+
+    // Solo agregar customizationOptions si permite personalización
+    if (productData.allowsCustomization && productData.customizationOptions) {
+      dataToSave.customizationOptions = productData.customizationOptions;
+    }
+
+    const docRef = await addDoc(collection(db, "products"), dataToSave);
 
     return docRef.id;
   } catch (error: unknown) {
@@ -62,18 +84,38 @@ export async function updateProduct(
 ): Promise<void> {
   try {
     const updateData: Record<string, unknown> = {
-      ...productData,
       updatedAt: serverTimestamp(),
     };
 
+    // Campos opcionales solo si existen
+    if (productData.name !== undefined) updateData.name = productData.name;
+    if (productData.description !== undefined) updateData.description = productData.description;
+    if (productData.categoryId !== undefined) updateData.categoryId = productData.categoryId;
+    if (productData.price !== undefined) updateData.price = productData.price;
+    if (productData.stock !== undefined) updateData.stock = productData.stock;
+    if (productData.sku !== undefined) updateData.sku = productData.sku;
+    if (productData.images !== undefined) updateData.images = productData.images;
+    if (productData.planDuration !== undefined) updateData.planDuration = productData.planDuration;
+    if (productData.isActive !== undefined) updateData.isActive = productData.isActive;
+    if (productData.allowsCustomization !== undefined) updateData.allowsCustomization = productData.allowsCustomization;
+
+    // Manejo especial de promotionalPrice
     if (productData.promotionalPrice === null) {
+      updateData.promotionalPrice = deleteField();
+    } else if (productData.promotionalPrice !== undefined && productData.promotionalPrice > 0) {
+      updateData.promotionalPrice = productData.promotionalPrice;
+    } else if (productData.promotionalPrice === 0) {
       updateData.promotionalPrice = deleteField();
     }
 
+    // Manejo especial de customizationOptions
     if (productData.customizationOptions === undefined) {
       updateData.customizationOptions = deleteField();
+    } else if (productData.customizationOptions) {
+      updateData.customizationOptions = productData.customizationOptions;
     }
 
+    // Regenerar slug si cambia el nombre
     if (productData.name) {
       const newSlug = await generateUniqueSlug(productData.name, productId);
       updateData.slug = newSlug;
