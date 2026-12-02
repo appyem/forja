@@ -16,14 +16,17 @@ import { FloatingDigital } from "@/components/decorations/FloatingDigital";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { SuccessBanner } from "@/components/ui/SuccessBanner";
 
+// ✅ Forzar renderizado dinámico para ver precios/promociones actualizadas al instante
+export const dynamic = "force-dynamic";
+
 const appyCategories = [
   { slug: "streaming", name: "APPYGO PLAY", emoji: "🎬", description: "Streaming y entretenimiento" },
-  { slug: "deportes", name: "APPYGO SPORTS", emoji: "⚽", description: "Deportes en vivo" },
+  { slug: "deportes", name: "APPYGO SPORTS", emoji: "", description: "Deportes en vivo" },
   { slug: "musica", name: "APPYGO MUSIC", emoji: "🎵", description: "Música sin límites" },
   { slug: "productividad", name: "APPYGO TOOLS", emoji: "🛠️", description: "Herramientas digitales" },
   { slug: "ia", name: "APPYGO AI", emoji: "🤖", description: "Inteligencia artificial" },
   { slug: "educacion", name: "APPYGO LEARN", emoji: "📚", description: "Educación online" },
-  { slug: "gaming", name: "APPYGO GAMING", emoji: "🎮", description: "Videojuegos" },
+  { slug: "gaming", name: "APPYGO GAMING", emoji: "", description: "Videojuegos" },
   { slug: "especiales", name: "APPYGO BOX", emoji: "🎁", description: "Productos especiales" },
 ];
 
@@ -161,7 +164,7 @@ export default async function HomePage() {
         {hotProducts.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-appy-cyan-digital/20 bg-appy-blue-deep/40 p-10 text-center">
             <p className="text-sm text-appy-white-tech/60">
-              Aún no hay productos en promoción. ¡Vuelve pronto! 🔥
+              Aún no hay productos en promoción. ¡Vuelve pronto! 
             </p>
           </div>
         ) : (
