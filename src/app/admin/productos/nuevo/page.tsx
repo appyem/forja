@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { createProduct } from '@/services/admin/products';
-import { getProducts } from '@/services/admin/products'; // Necesario para validar SKU
+import { createProduct, getAllProductsForAdmin } from '@/services/admin/products';
 import { Upload, X } from 'lucide-react';
 
 const APPYGO_CATEGORIES = [
@@ -110,7 +109,7 @@ export default function NewProductPage() {
     // 2. Validar SKU Único
     setIsSubmitting(true);
     try {
-      const allProducts = await getProducts();
+      const allProducts = await getAllProductsForAdmin();
       const skuExists = allProducts.some((p) => p.sku.toLowerCase() === formData.sku.toLowerCase());
       
       if (skuExists) {
