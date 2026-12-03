@@ -17,6 +17,20 @@ export default function AccountPage() {
     // Suscribirse al estado de autenticación de Firebase
     const unsubscribe = subscribeToAuthStateChanged(async (firebaseUser) => {
       if (firebaseUser) {
+        try {
+          // ✅ Verificar Custom Claim en vez de Firestore
+          const tokenResult = await firebaseUser.getIdTokenResult();
+          const isAdmin = tokenResult.claims.admin === true;
+          
+          if (isAdmin) {
+            // Si es admin, redirigir al panel admin
+            router.replace("/admin");
+            return;
+          }
+        } catch (error) {
+          console.error("[cuenta] Error al verificar token:", error);
+        }
+        
         const profile = await getUserProfile(firebaseUser.uid);
         setUser(profile);
       } else {

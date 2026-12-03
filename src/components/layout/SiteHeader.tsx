@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ShoppingBag, Search, Menu, X, User, Home, ChevronDown } from "lucide-react";
+import { ShoppingBag, Search, Menu, X, User, Home, ChevronDown, Shield } from "lucide-react";
+import { subscribeToAuthStateChanged } from "@/services/auth";
+import { auth } from "@/lib/firebase/client";
 import { useCartStore } from "@/stores/cartStore";
 
 const appyCategories = [
@@ -29,6 +31,24 @@ function subscribe(callback: () => void) {
 
 export function SiteHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  // Detectar si el usuario es admin
+  useEffect(() => {
+    const unsubscribe = subscribeToAuthStateChanged(async (firebaseUser) => {
+      if (firebaseUser) {
+        try {
+          const tokenResult = await firebaseUser.getIdTokenResult();
+          setIsAdmin(tokenResult.claims.admin === true);
+        } catch {
+          setIsAdmin(false);
+        }
+      } else {
+        setIsAdmin(false);
+      }
+    });
+    return () => unsubscribe();
+  }, []);
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
   const itemCount = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
@@ -113,7 +133,7 @@ export function SiteHeader() {
           <button type="button" aria-label="Buscar" className="rounded-lg p-2 text-appy-white-tech transition hover:bg-white/10">
             <Search className="h-5 w-5" aria-hidden="true" />
           </button>
-          <Link href="/cuenta" aria-label="Mi cuenta" className="rounded-lg p-2 text-appy-white-tech transition hover:bg-white/10">
+          <Link href={isAdmin ? "/admin" : "/cuenta"} aria-label={isAdmin ? "Panel Admin" : "Mi cuenta"} className="rounded-lg p-2 text-appy-white-tech transition hover:bg-white/10">
             <User className="h-5 w-5" aria-hidden="true" />
           </Link>
           <Link href="/carrito" aria-label="Carrito" className="relative rounded-lg p-2 text-appy-white-tech transition hover:bg-white/10">
