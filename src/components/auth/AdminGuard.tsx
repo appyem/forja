@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { subscribeToAuthStateChanged } from "@/services/auth";
+import { useRouter, usePathname } from "next/navigation";
+import { subscribeToAuthStateChanged, logoutUser } from "@/services/auth";
 import { Loader2 } from "lucide-react";
 
 export function AdminGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [status, setStatus] = useState<"loading" | "authorized" | "unauthorized">("loading");
 
   useEffect(() => {
@@ -22,7 +23,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        // ✅ Verificar Custom Claim directamente del token (sin consultar Firestore)
+        // ✅ Verificar Custom Claim directamente del token
         const tokenResult = await firebaseUser.getIdTokenResult();
         const isAdmin = tokenResult.claims.admin === true;
 
@@ -48,6 +49,17 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
       unsubscribe();
     };
   }, [router]);
+
+  // ✅ Cerrar sesión automáticamente cuando el usuario salga de /admin
+  useEffect(() => {
+    if (status === "authorized" && !pathname.startsWith("/admin")) {
+      // El usuario está logueado como admin pero navegó fuera del panel
+      // Cerrar sesión por seguridad
+      logoutUser().then(() => {
+        console.log("[AdminGuard] Sesión cerrada automáticamente al salir del panel admin");
+      });
+    }
+  }, [pathname, status]);
 
   if (status === "loading") {
     return (
