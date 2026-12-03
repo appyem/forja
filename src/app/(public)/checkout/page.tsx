@@ -51,9 +51,6 @@ export default function CheckoutPage() {
       phone: data.phone,
       paymentMethod: data.paymentMethod,
       items,
-      subtotal,
-      shippingCost: SHIPPING_COST,
-      total,
     });
 
     if (result.success) {
