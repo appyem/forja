@@ -109,21 +109,29 @@ export async function createOrder(data: CreateOrderParams) {
 
     const docRef = await addDoc(collection(db, "orders"), orderData);
 
-    // ✅ 4. Reducir stock usando Admin SDK (bypass de reglas de Firestore)
-    const adminApp = getAdminApp();
-    const adminDb = getAdminFirestore(adminApp);
+    // ✅ 4. Reducir stock usando Admin SDK (no bloqueante - si falla, el pedido igual se crea)
+    try {
+      const adminApp = getAdminApp();
+      const adminDb = getAdminFirestore(adminApp);
 
-    for (const item of validatedItems) {
-      const productRef = adminDb.doc(`products/${item.productId}`);
+      for (const item of validatedItems) {
+        const productRef = adminDb.doc(`products/${item.productId}`);
+        
+        await adminDb.runTransaction(async (transaction) => {
+          const freshSnap = await transaction.get(productRef);
+          const data = freshSnap.exists ? freshSnap.data() : null;
+          if (data && typeof data.stock === "number" && data.stock > 0) {
+            const newStock = Math.max(0, data.stock - item.quantity);
+            transaction.update(productRef, { stock: newStock });
+          }
+        });
+      }
       
-      await adminDb.runTransaction(async (transaction) => {
-        const freshSnap = await transaction.get(productRef);
-        const data = freshSnap.exists ? freshSnap.data() : null;
-        if (data && typeof data.stock === "number" && data.stock > 0) {
-          const newStock = Math.max(0, data.stock - item.quantity);
-          transaction.update(productRef, { stock: newStock });
-        }
-      });
+      console.log('[checkout] Stock reducido exitosamente para pedido:', docRef.id);
+    } catch (stockError) {
+      // Error no bloqueante: el pedido ya se creó, solo falló la reducción de stock
+      console.error('[checkout] Error al reducir stock (no bloqueante):', stockError);
+      console.error('[checkout] Pedido creado pero stock no actualizado. OrderId:', docRef.id);
     }
 
     return { 
