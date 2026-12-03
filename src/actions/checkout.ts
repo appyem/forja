@@ -1,8 +1,24 @@
 "use server";
 
-import { collection, addDoc, serverTimestamp, doc, getDoc, runTransaction } from "firebase/firestore";
-import { db, auth } from "@/lib/firebase/client";
+import { collection, addDoc, serverTimestamp, doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase/client";
+import { initializeApp, getApps, cert, getApps as getAdminApps } from "firebase-admin/app";
+import { getFirestore as getAdminFirestore } from "firebase-admin/firestore";
 import type { CartItem } from "@/lib/types";
+
+// ✅ Inicializar Firebase Admin SDK para operaciones privilegiadas
+function getAdminApp() {
+  if (getAdminApps().length === 0) {
+    return initializeApp({
+      credential: cert({
+        projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
+      }),
+    });
+  }
+  return getAdminApps()[0];
+}
 
 interface CreateOrderParams {
   fullName: string;
@@ -33,7 +49,6 @@ export async function createOrder(data: CreateOrderParams) {
     let calculatedSubtotal = 0;
 
     for (const cartItem of data.items) {
-      // Obtener producto real de Firestore
       const productRef = doc(db, "products", cartItem.productId);
       const productSnap = await getDoc(productRef);
 
@@ -43,52 +58,34 @@ export async function createOrder(data: CreateOrderParams) {
 
       const product = productSnap.data();
 
-      // Validar que esté activo
       if (!product.isActive) {
         return { success: false, error: `Producto no disponible: ${product.name}` };
       }
 
-      // Validar stock
       if (product.stock > 0 && cartItem.quantity > product.stock) {
         return { success: false, error: `Stock insuficiente para ${product.name}. Solo hay ${product.stock} unidades.` };
       }
 
-      // ✅ Calcular precio real (promocional si aplica)
       const finalPrice = product.promotionalPrice && product.promotionalPrice > 0
         ? product.promotionalPrice
         : product.price;
 
-      // Agregar item validado
       validatedItems.push({
         productId: cartItem.productId,
         name: product.name,
-        sku: product.sku,
+        sku: product.sku || "",
         price: finalPrice,
         quantity: cartItem.quantity,
-        image: product.images[0] || "",
+        image: product.images?.[0] || "",
       });
 
       calculatedSubtotal += finalPrice * cartItem.quantity;
     }
 
-    // ✅ 3. Obtener usuario autenticado si existe
-    let userId = "guest";
-    let userEmail = data.guestEmail || "";
-    
-    try {
-      const currentUser = auth.currentUser;
-      if (currentUser) {
-        userId = currentUser.uid;
-        userEmail = currentUser.email || userEmail;
-      }
-    } catch {
-      // Si no hay usuario autenticado, mantener como guest
-    }
-
-    // ✅ 4. Crear pedido con datos validados
+    // ✅ 3. Crear pedido con datos validados
     const orderData = {
-      userId,
-      guestEmail: userEmail,
+      userId: "guest",
+      guestEmail: data.guestEmail || "",
       items: validatedItems,
       subtotal: calculatedSubtotal,
       shippingCost: 0,
@@ -112,20 +109,21 @@ export async function createOrder(data: CreateOrderParams) {
 
     const docRef = await addDoc(collection(db, "orders"), orderData);
 
-    // ✅ 5. Reducir stock de productos vendidos
+    // ✅ 4. Reducir stock usando Admin SDK (bypass de reglas de Firestore)
+    const adminApp = getAdminApp();
+    const adminDb = getAdminFirestore(adminApp);
+
     for (const item of validatedItems) {
-      const productRef = doc(db, "products", item.productId);
-      const productSnap = await getDoc(productRef);
+      const productRef = adminDb.doc(`products/${item.productId}`);
       
-      if (productSnap.exists() && productSnap.data().stock > 0) {
-        const newStock = Math.max(0, productSnap.data().stock - item.quantity);
-        await runTransaction(db, async (transaction) => {
-          const freshSnap = await transaction.get(productRef);
-          if (freshSnap.exists() && freshSnap.data().stock > 0) {
-            transaction.update(productRef, { stock: newStock });
-          }
-        });
-      }
+      await adminDb.runTransaction(async (transaction) => {
+        const freshSnap = await transaction.get(productRef);
+        const data = freshSnap.exists ? freshSnap.data() : null;
+        if (data && typeof data.stock === "number" && data.stock > 0) {
+          const newStock = Math.max(0, data.stock - item.quantity);
+          transaction.update(productRef, { stock: newStock });
+        }
+      });
     }
 
     return { 
