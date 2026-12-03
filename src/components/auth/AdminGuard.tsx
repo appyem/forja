@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { subscribeToAuthStateChanged } from "@/services/auth";
 import { Loader2 } from "lucide-react";
 
 export function AdminGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const redirectParam = searchParams.get("redirect");
   const [status, setStatus] = useState<"loading" | "authorized" | "unauthorized">("loading");
 
   useEffect(() => {
@@ -19,14 +17,12 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
 
       if (!firebaseUser) {
         setStatus("unauthorized");
-        // Redirigir al login con la ruta actual como redirect
-        const currentPath = window.location.pathname;
-        router.replace(`/login?redirect=${encodeURIComponent(currentPath)}`);
+        router.replace("/login?redirect=/admin");
         return;
       }
 
       try {
-        // ✅ Verificar Custom Claim directamente del token
+        // ✅ Verificar Custom Claim directamente del token (sin consultar Firestore)
         const tokenResult = await firebaseUser.getIdTokenResult();
         const isAdmin = tokenResult.claims.admin === true;
 
