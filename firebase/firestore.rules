@@ -2,21 +2,55 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ==========================================
+    // COLECCIÓN: products
+    // ==========================================
     match /products/{productId} {
       allow read: if true;
       allow create, update, delete: if request.auth != null && request.auth.token.admin == true;
     }
 
+    // ==========================================
+    // COLECCIÓN: orders
+    // ==========================================
     match /orders/{orderId} {
-      allow read: if request.auth != null && (request.auth.token.admin == true || resource.data.userId == request.auth.uid);
-      allow create: if request.resource.data.keys().hasAll(['items', 'total', 'shippingAddress']) && request.resource.data.total is number && request.resource.data.total > 0;
+      // Admin puede leer TODOS los pedidos. Usuario autenticado solo los suyos.
+      allow read: if request.auth != null && 
+                     (request.auth.token.admin == true || 
+                      resource.data.userId == request.auth.uid);
+      
+      // Cualquiera puede crear pedidos (incluidos guests)
+      allow create: if request.resource.data.keys().hasAll(['items', 'total', 'shippingAddress']) &&
+                       request.resource.data.total is number &&
+                       request.resource.data.total > 0;
+      
+      // Solo admin puede actualizar/borrar pedidos
       allow update, delete: if request.auth != null && request.auth.token.admin == true;
     }
 
-    match /users/{userId} {
-      allow read, write: if request.auth != null && (request.auth.uid == userId || request.auth.token.admin == true);
+    // ==========================================
+    // COLECCIÓN: subscriptions (NUEVA - faltaba)
+    // ==========================================
+    match /subscriptions/{subscriptionId} {
+      allow read: if request.auth != null && 
+                     (request.auth.token.admin == true || 
+                      resource.data.clientPhone == request.auth.token.phone);
+      allow create, update, delete: if request.auth != null && request.auth.token.admin == true;
     }
 
+    // ==========================================
+    // COLECCIÓN: users
+    // ==========================================
+    match /users/{userId} {
+      allow read: if request.auth != null && 
+                     (request.auth.uid == userId || request.auth.token.admin == true);
+      allow write: if request.auth != null && 
+                      (request.auth.uid == userId || request.auth.token.admin == true);
+    }
+    
+    // ==========================================
+    // DENEGAR TODO LO DEMÁS
+    // ==========================================
     match /{document=**} {
       allow read, write: if false;
     }
