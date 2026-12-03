@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ArrowLeft, Mail, Lock, User, AlertCircle } from "lucide-react";
-import { loginUser, registerUser, getUserProfile } from "@/services/auth";
+import { loginUser, registerUser } from "@/services/auth";
 
 const authSchema = z.object({
   email: z.string().email("Correo electrónico inválido"),
@@ -60,8 +60,12 @@ export default function LoginPage() {
         if (!result.success) {
           setErrorMessage("Correo o contraseña incorrectos.");
         } else if (result.user) {
-          const profile = await getUserProfile(result.user.uid);
-          if (profile?.role === "admin") {
+          // ✅ Forzar refresh del token para obtener Custom Claims actualizados
+          await result.user.getIdToken(true);
+          const tokenResult = await result.user.getIdTokenResult();
+          const isAdmin = tokenResult.claims.admin === true;
+          
+          if (isAdmin) {
             router.push("/admin");
           } else {
             router.push("/cuenta");
