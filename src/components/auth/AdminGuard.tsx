@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { subscribeToAuthStateChanged, getUserProfile } from "@/services/auth";
+import { subscribeToAuthStateChanged } from "@/services/auth";
 import { Loader2 } from "lucide-react";
 
 export function AdminGuard({ children }: { children: React.ReactNode }) {
@@ -22,22 +22,21 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        const profile = await getUserProfile(firebaseUser.uid);
+        // ✅ Verificar Custom Claim directamente del token (sin consultar Firestore)
+        const tokenResult = await firebaseUser.getIdTokenResult();
+        const isAdmin = tokenResult.claims.admin === true;
+
         if (!isMounted) return;
 
-        const role = String(profile?.role || "").trim().toLowerCase();
-        
-        if (role === "admin") {
+        if (isAdmin) {
           setStatus("authorized");
         } else {
-          // Log seguro: solo registra el intento, no expone datos del usuario
-          console.warn("[AdminGuard] Acceso no autorizado intentado para usuario:", firebaseUser.uid);
+          console.warn("[AdminGuard] Acceso no autorizado - usuario sin claim admin:", firebaseUser.uid);
           setStatus("unauthorized");
           router.replace("/cuenta");
         }
       } catch (error) {
-        // Log seguro de errores sin exponer detalles internos
-        console.error("[AdminGuard] Error al verificar permisos:", error instanceof Error ? error.message : "Error desconocido");
+        console.error("[AdminGuard] Error al verificar token:", error instanceof Error ? error.message : "Error desconocido");
         if (!isMounted) return;
         setStatus("unauthorized");
         router.replace("/cuenta");
