@@ -25,18 +25,19 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
         const profile = await getUserProfile(firebaseUser.uid);
         if (!isMounted) return;
 
-        console.log("🚨 DEBUG ABSOLUTO - Perfil:", profile, "| Rol extraído:", JSON.stringify(profile?.role));
-
         const role = String(profile?.role || "").trim().toLowerCase();
         
         if (role === "admin") {
           setStatus("authorized");
         } else {
+          // Log seguro: solo registra el intento, no expone datos del usuario
+          console.warn("[AdminGuard] Acceso no autorizado intentado para usuario:", firebaseUser.uid);
           setStatus("unauthorized");
           router.replace("/cuenta");
         }
-      } catch {
-        // Bloque catch vacío intencional: evita el error de variable no usada de ESLint
+      } catch (error) {
+        // Log seguro de errores sin exponer detalles internos
+        console.error("[AdminGuard] Error al verificar permisos:", error instanceof Error ? error.message : "Error desconocido");
         if (!isMounted) return;
         setStatus("unauthorized");
         router.replace("/cuenta");
@@ -51,10 +52,10 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
 
   if (status === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-brand-neutral-50">
+      <div className="flex min-h-screen items-center justify-center bg-appy-blue-deep">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-brand-pink-500" />
-          <p className="text-sm text-brand-neutral-500">Verificando permisos...</p>
+          <Loader2 className="h-8 w-8 animate-spin text-appy-cyan-digital" />
+          <p className="text-sm text-appy-white-tech/60">Verificando permisos...</p>
         </div>
       </div>
     );
